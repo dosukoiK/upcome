@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上から来るぞ！気をつけろ！</title>
+<style>
+:root{color-scheme:dark;--text:#f6e9ca;--muted:#bcbba4;--gold:#f0c77a;--edge:#43574c;--panel:#1c302b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#263e34,#101c1b 75%);color:var(--text);font-family:system-ui,sans-serif}
+main{width:min(960px,calc(100% - 28px));margin:26px auto}
+header,.brand,.stats,.heading,.notice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{justify-content:flex-start}.crest{font-size:33px;color:var(--gold);display:grid;place-items:center;width:51px;height:51px;background:#34433a;border:1px solid #75816a;border-radius:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,5vw,36px);letter-spacing:.08em}h2{font-size:20px}p,footer{color:var(--muted);font-size:13px;line-height:1.55}
+button{font:inherit;color:inherit;background:#293e35;border:1px solid #587064;border-radius:9px;padding:9px 13px;cursor:pointer;min-height:42px}
+button:hover:enabled,button:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default;opacity:.57}
+.stats{margin:18px 0 8px;gap:7px}
+.stats div{background:#20342e;border:1px solid var(--edge);border-radius:8px;flex:1;padding:9px 12px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.stats strong{color:var(--gold);font-size:17px;white-space:nowrap}
+.field{position:relative;overflow:hidden;border-radius:13px;border:1px solid #738371;box-shadow:0 12px 35px #0005}
+canvas{display:block;width:100%;height:auto}
+.slot{position:absolute;transform:translate(-50%,-50%);width:9%;min-width:38px;aspect-ratio:1;padding:0;border-radius:22%;border:2px dashed #d3e0aeaa;background:#263d337d;color:#fff5d5;font-size:clamp(15px,3.5vw,32px);display:grid;place-content:center;line-height:1}
+.slot.filled{border-style:solid;background:#253d32e8}.slot.selected,.card.selected{border-color:var(--gold);box-shadow:0 0 14px #f0c77a66}.slot small{font-size:10px;color:var(--gold)}.slot.locked{pointer-events:none}
+.notice{min-height:49px;color:#d8dbbd;font-size:13px}
+.command,#book{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}.primary{background:var(--gold);color:#2a2316;border-color:#ffdfa3;font-weight:800;white-space:nowrap}
+#cards,.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#cards:not(:empty),.book-grid{margin-top:13px}.card{text-align:left;padding:10px;min-width:0;line-height:1.5}
+.card strong,.card small{display:block}.card small{color:#d3d4bc;font-size:11px}.icon{font-size:24px}.rare{color:#c5b6ff}.common{color:#b9d9a0}
+#details{margin-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:13px}[hidden]{display:none!important}
+#book{margin-top:12px}footer{margin-top:12px}
+@media(max-width:520px){main{margin:14px auto}.stats div{padding:7px 5px;font-size:10px}.stats strong{font-size:13px}.command{padding:11px}.heading{gap:7px}.heading p{font-size:11px}.primary{padding:8px;font-size:13px}.card{padding:6px}.card strong{font-size:12px}}
+img.icon{display:block;width:26px;height:26px;object-fit:contain}.slot img.icon{width:clamp(15px,3.5vw,32px);height:auto}footer a{color:var(--gold)}
+header #toggle-book{flex-shrink:0}.brand h1{font-size:clamp(17px,4.2vw,34px);letter-spacing:.03em}.crest{flex-shrink:0}
+.gacha{margin-top:15px;padding:14px;border:1px solid #6d624e;border-radius:11px;background:radial-gradient(ellipse at top,#574438,#202e28 80%);text-align:center}
+.machine{position:relative;width:165px;margin:0 auto;padding-bottom:55px}
+.dome{height:104px;position:relative;overflow:hidden;border:5px solid #c5ddd0;border-radius:50% 50% 15% 15%;background:linear-gradient(145deg,#c6e9d266,#365e63);box-shadow:inset 10px 4px 15px #d3ffef33}
+.dome i,.capsule{border-radius:50%;border:2px solid #fff4d7bb;background:linear-gradient(#fff7dc 0 48%,var(--tier,#e39071) 49%);box-shadow:inset -4px -4px 7px #47213540,0 3px 5px #0006}
+.dome i{position:absolute;width:38px;height:38px;left:var(--x);bottom:var(--y)}
+.dome i:nth-child(1){--x:11px;--y:1px;--tier:#ef997d}.dome i:nth-child(2){--x:39px;--y:23px;--tier:#b7db8d}.dome i:nth-child(3){--x:66px;--y:0px;--tier:#96d8ff}.dome i:nth-child(4){--x:102px;--y:7px;--tier:#ecb4ff}.dome i:nth-child(5){--x:83px;--y:32px;--tier:#f9ce7e}
+.machine-base{height:76px;margin:-1px -4px 0;position:relative;border:3px solid #f0aa80;border-radius:12px;background:linear-gradient(#da835f,#994c40);box-shadow:0 5px 0 #59322d}
+.machine-base b{position:absolute;left:25px;top:15px;width:39px;height:39px;background:#ffdb92;border:4px solid #a65341;border-radius:50%}
+.machine-base b::after{content:"";position:absolute;inset:11px -6px;background:#ffebba;border:1px solid #a65341;border-radius:7px;transform:rotate(-18deg)}
+.machine-base span{position:absolute;right:22px;bottom:4px;width:50px;height:32px;border:4px solid #ed9d76;border-radius:10px;background:#472b2a}
+.capsules{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:11px}
+.capsule{width:51px;height:51px;display:grid;place-content:center;justify-items:center;color:#312732}
+.capsule small{font-size:8px;font-weight:800}.capsule .glyph{font-size:18px}
+.rolling .dome i{animation:tumble .22s alternate infinite ease-in-out;animation-delay:-.1s}
+.rolling .machine-base b{animation:handle .48s ease-in-out}
+.rolling .capsule{animation:dispense .45s both cubic-bezier(.19,.85,.43,1.1);animation-delay:calc(320ms + var(--delay))}
+.revealed .capsule{box-shadow:0 0 15px var(--tier)}
+@keyframes tumble{to{transform:translate(16px,-22px) rotate(95deg)}}
+@keyframes handle{to{transform:rotate(360deg)}}
+@keyframes dispense{from{opacity:0;transform:translate(45px,-64px) scale(.35)}35%{opacity:1}70%{transform:translateY(5px) rotate(36deg)}to{transform:translateY(0)}}
+#odds summary{cursor:pointer;font-size:13px;color:var(--gold)}#rates{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;font-size:13px;margin:8px 0}
+.rarity{display:block;color:var(--tier);font-size:12px;font-weight:800;margin-bottom:3px}.card .glyph{display:block;line-height:26px}.book-grid .card{background:#263d34;border-radius:8px}#book h3{margin-bottom:0}
+@media(max-width:420px){.crest{width:35px;height:39px;font-size:24px}.brand{gap:6px}header{gap:5px}header #toggle-book{padding:5px 7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rolling .dome i,.rolling .machine-base b,.rolling .capsule{animation:none}}
+.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.slot{width:8%;min-width:32px;min-height:0}.slot.boosted{border-color:#98daa9;box-shadow:0 0 8px #b8ffe581}
+.capsules{gap:6px}.capsule{width:clamp(38px,12vw,51px);height:clamp(38px,12vw,51px)}
+#cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media(max-width:520px){.stats{gap:4px}.stats div{flex-direction:column;gap:1px}.stats strong{font-size:13px}.actions button{font-size:12px;padding:6px}.slot small{font-size:8px}}
+.auto-tools>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.auto-tools strong{font-size:13px;color:var(--gold);margin-right:4px}.auto-tools button{font-size:13px}
+.auto-tools>#auto-stop{margin-top:10px}.purchase{font-size:11px;padding:5px 7px;margin-top:6px;min-height:34px}
+dialog{width:min(620px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid #887455;border-radius:14px;background:var(--panel);color:var(--text);padding:16px}
+dialog::backdrop{background:#101917c9}dialog h2{margin:0}dialog p{margin-top:8px}
+.dialog-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#shop-balance,#shop-result{color:var(--gold);font-weight:700}
+#reset-dialog{max-width:430px}#reset-dialog form{margin-top:15px}.danger{background:#853e3a;border-color:#bf746b}
+#shop-items{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#dps-reward{margin-top:8px}#dps-reward strong{color:var(--gold)}
+.slot.shows-dps{grid-template-columns:minmax(0,1fr);justify-items:center}
+.slot .dps-badge{font-size:clamp(8px,2.1vw,12px);color:#c8ffe0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slot.shows-dps .glyph{font-size:clamp(11px,2.8vw,26px)}.slot.shows-dps img.icon{width:clamp(12px,2.8vw,26px)}
+.ticket-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;color:var(--gold);font-size:13px}.ticket-tools strong{font-size:16px}
+.bulk-shop{margin:12px 0;padding:10px;border:1px solid #637269;border-radius:9px}
+#sale-result{margin-top:7px;color:var(--gold);font-weight:700}#sale-result:empty{display:none}
+#placement-hint{margin-top:7px;color:#ffe4a4;font-weight:700}
+.slot.placement-target{border-color:#ffe6a7;background:#485e3de8;box-shadow:0 0 9px #ffdf8980}
+.batch-heading{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--gold);padding-top:4px}
+#cards:has(.batch-heading){grid-template-columns:repeat(2,minmax(0,1fr))}
+#castle-status{margin-bottom:8px}
+.draggable-unit{touch-action:none;user-select:none;cursor:grab}
+.draggable-unit img{pointer-events:none;-webkit-user-drag:none}
+#deployment-tray{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#deployment-tray button{display:flex;align-items:center;gap:5px;font-size:13px}
+#drag-ghost{position:fixed;z-index:10;transform:translate(-50%,-88%);pointer-events:none;background:#293e35;border:2px solid var(--gold);border-radius:10px;padding:8px;box-shadow:0 3px 12px #0007}
+.slot.drop-target{outline:3px solid var(--gold);outline-offset:0;z-index:1}
+.header-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.brand{min-width:0}
+.brand h1{font-size:clamp(14px,3.2vw,24px);line-height:1.2;overflow-wrap:anywhere}
+.crest{width:32px;height:32px;font-size:22px}
+#open-shop{display:grid;place-items:center;width:38px;padding:0;color:var(--gold);font-size:17px}
+#toggle-book{white-space:nowrap;font-size:13px}
+.command{margin-top:8px}
+#cards:has(.batch-heading){grid-template-columns:repeat(3,minmax(0,1fr))}
+.batch-heading{min-width:0;text-align:center}
+footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+footer button{font-size:12px;color:var(--muted)}
+@media(max-width:600px){
+  main{width:calc(100% - 20px);margin:8px auto}
+  header,.brand{gap:5px}
+  header #toggle-book,#open-shop{min-height:36px}
+  header #toggle-book{padding:4px 6px;font-size:11px}
+  #open-shop{width:36px}
+  .stats{margin:7px 0 5px;gap:4px}
+  .stats div{flex-direction:column;padding:4px 3px;gap:0}
+  .command{padding:8px}
+  .heading{gap:6px;align-items:flex-start}
+  .heading>div:first-child{min-width:0}
+  .heading .actions{flex:0 1 auto}
+  .heading button,.ticket-tools button{min-height:34px;padding:5px 7px;font-size:11px}
+  .heading h2{font-size:16px}
+  .heading p{font-size:11px;line-height:1.35}
+  .ticket-tools{margin-top:5px;font-size:11px}
+  .ticket-tools strong{font-size:13px}
+  .gacha{margin-top:5px;padding:5px}
+  .machine-stage{height:139px}
+  .machine{transform:scale(.59);transform-origin:center top}
+  #odds summary{font-size:11px}
+  #cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #cards:not(:empty){margin-top:6px}
+  #cards .card{padding:4px 5px;font-size:11px;line-height:1.2;border-radius:7px}
+  #cards .card strong{font-size:11px;overflow-wrap:anywhere}
+  #cards .card small{font-size:9px;line-height:1.2}
+  #cards .rarity{font-size:9px;margin-bottom:1px}
+  #cards .icon{width:16px;height:16px;font-size:15px;line-height:16px}
+  .batch-heading{padding:0;font-size:10px}
+  .notice{min-height:34px;font-size:11px}
+  .notice button{min-height:32px;padding:4px 6px}
+}
+@media(max-width:600px){
+  .command:has(#cards:not(:empty)) .ticket-tools{display:none}
+  #cards .card{display:grid;grid-template-columns:16px minmax(0,1fr);align-content:start;align-items:center;gap:1px 4px}
+  #cards .card .icon{grid-area:1/1}
+  #cards .card .rarity{grid-area:1/2;margin:0}
+  #cards .card strong,#cards .card small{grid-column:1/-1}
+}
+@media(max-width:350px){
+  .machine-stage{height:105px}
+  .machine{transform:scale(.45)}
+  .stats div{padding:3px 2px}
+  #cards .card small{line-height:1.1}
+}
+@media(max-width:350px){
+  main{margin-top:5px}
+  .command{margin-top:5px;padding:6px}
+  #cards .card{padding:3px 4px;gap:0 4px}
+}
+#wave-jump{border:0;padding:0;min-height:0;border-radius:3px;background:none;font:inherit;letter-spacing:inherit;white-space:nowrap;touch-action:manipulation;user-select:none}
+#jump-status{margin-top:5px;color:var(--gold)}#jump-status:empty{display:none}
+
+</style>
+
+</head>
+<body>
+<main id="game">
+<header>
+  <div class="brand"><span class="crest" aria-hidden="true">♜</span><h1>上から来るぞ！<button id="wave-jump" type="button">気をつけろ！</button></h1></div>
+  <div class="header-actions">
+    <button id="toggle-book" aria-expanded="false">図鑑 <span id="collection"></span></button>
+    <button id="open-shop" aria-label="コインショップ" title="コインショップ"><span aria-hidden="true">🪙</span></button>
+  </div>
+</header>
+<dialog id="shop" aria-labelledby="shop-title">
+  <div class="dialog-heading"><h2 id="shop-title">コインショップ</h2><button id="close-shop">閉じる</button></div>
+  <p id="shop-balance"></p>
+  <section class="bulk-shop" aria-label="城の耐久強化">
+    <strong>城の耐久強化</strong>
+    <p id="castle-status"></p>
+    <button id="castle-upgrade" class="primary" disabled>城を強化</button>
+    <p>城の最大耐久と現在の耐久が4上がります。</p>
+  </section>
+  <section class="bulk-shop" aria-label="お任せ強化">
+    <button id="bulk-upgrade" class="primary" disabled>お任せ強化</button>
+    <p>配置済みキャラを低いLv.から均等に強化します。次の強化に足りないコインは残ります。</p>
+  </section>
+  <p id="shop-note"></p>
+  <div id="shop-items" class="book-grid"></div>
+  <p id="shop-result" role="status"></p>
+</dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-info">
+  <h2 id="reset-title">データをリセットしますか？</h2>
+  <p id="reset-info">このブラウザの図鑑、育成Lv.、キャラ解禁、コイン、編成、最高記録をすべて消去します。元には戻せません。</p>
+  <form method="dialog" class="actions">
+    <button value="cancel" autofocus>キャンセル</button>
+    <button value="reset" class="danger">すべてリセット</button>
+  </form>
+</dialog>
+<section id="book" hidden aria-label="ユニット図鑑"></section>
+<div class="stats"><div>ウェーブ <strong id="wave"></strong></div><div>城の耐久 <strong id="hp"></strong></div><div>コイン <strong id="coins"></strong></div><div>最高到達 <strong id="best"></strong></div></div>
+<section class="field" aria-label="戦場">
+<canvas id="map" width="960" height="520" aria-hidden="true"></canvas>
+<div id="slots"></div>
+</section>
+<p id="placement-hint" role="status" hidden></p>
+<div id="deployment-tray" aria-label="配置待ちのキャラ" hidden></div>
+<div id="details" hidden><span id="upgrade-summary"></span><button id="upgrade">強化</button><button id="move" hidden>移動 / 交換</button><button id="replace-unit" hidden>売却して入れ替え</button></div>
+<section class="command">
+<div class="heading"><div><h2 id="stage"></h2><p id="hint"></p></div><div class="actions"><button id="close-gacha" hidden>ガチャを閉じる</button><button id="skip" hidden>配備を見送る</button><button id="use-all-tickets" hidden>全部使う</button><button id="action" class="primary"></button></div></div>
+<div class="auto-tools">
+  <div id="auto-start" hidden><strong>オートモード</strong><button id="auto-10">＋10ウェーブ</button><button id="auto-20">＋20ウェーブ</button></div>
+  <button id="auto-stop" hidden>この戦闘でオート終了</button>
+</div>
+<div class="ticket-tools"><span>ガチャ券 <strong id="tickets"></strong></span><button id="live-roll" hidden>ガチャを開く</button></div>
+<div id="gacha" class="gacha" hidden>
+  <div class="machine-stage"><div class="machine" aria-hidden="true">
+    <div class="dome"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="machine-base"><b></b><span></span></div>
+    <div id="capsules" class="capsules"></div>
+  </div>
+  </div>
+  <details id="odds"><summary>排出率を見る</summary><div id="rates"></div><p>1個目の確率。2〜5個目は、先に出たキャラを除いて再抽選します。所持済みのキャラは抽選ウェイトが1.5倍になります。</p></details>
+</div>
+<div id="cards"></div>
+
+</section>
+<div class="notice"><div><span id="status" role="status"></span><p id="next-wave" hidden></p></div><div class="actions"><button id="speed" hidden>速度 ×1</button><button id="skip-battle" hidden>戦闘スキップ</button></div></div>
+<p id="sale-result" role="status"></p>
+<p id="jump-status" role="status"></p>
+<p id="dps-reward" hidden><strong>DPSわかる君</strong>　キャラの下にDPSを表示（1k＝1,000）</p>
+<footer><button id="open-reset">データリセット</button><p>操作はユニットカードと配置マスをタップ。図鑑・最高記録・ウェーブ開始時の編成はこのブラウザに保存されます。<br>アイコン © Twitter, Inc. and other contributors · <a href="https://github.com/twitter/twemoji">Twemoji</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></footer>
+<div id="drag-ghost" aria-hidden="true" hidden></div>
+</main>
+<script>
+const embeddedIcons = {"1f3f9": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAwFBMVEVHcEzBaU/FYU3BaU/DZk7BaU/IXEzdLkTZnoLBaU/PcTzETkbBaU/UkXbBaU/BaU+ZqrXdLkSZqrXNrJ6ZqrXM1t3BaU+ZqrWZqrXBaU+gBB6ZqrXSjnLeMkHZnoLjRzXYXnDdLkTM1t2gBB7PusSgBB70kAyZqrX0kAzWlnvaiHbimVv0kAzdLkTBaU/tgRugBB7aWxmZqrXZnoKxv8iwDifhcBC4KxnM1t2/GTG/iZfauY/NhGnIrajSl6TJ09siWc3jAAAALHRSTlMAvyDvQYAQgL+fXTBw/M/fEeeVK7Sfr1Bgj+/bt7eA99+PgJ+/cN/vn9+fvzjgzNUAAAKzSURBVHjazdhZc6JAFIbhj62NQEQ0mpiYfZksrK7Z8///VZqi8QwR6/RQuZj3ngcP3UqX+DM4xK90MJv9jnU0k/2G1ZcMY+nPxln6s1EnA7RIVLNRB0PoNjwbSsL2u70kGYNmWyzk5zmCXhKwp/N9w0rKHJrt+flrMehjK9O2XYcyioKk6H2+n6gsmm3xLBv9uKmjLmmOIMujdZNQTRJuL1GxUODRuv2QhGNxDEETUduTgxFJdvNExthxbGo6fxgbXd+s78mTPjaSv230Jq6JH53N9xr25CFQSd0the7KQP3ZAbCRPmqK5ZDCQpCDNUuBK0DxkHSaJMshRguiuh9/SYYJtITkepHkA20hO5EpyfLQGhJBQtII7SFHKrzEQ8JKGEkTcmkTjkhqAdHvhgcltYLExvGBSmoD2ZVjACS1gBzlWCYYiYEMeiEwEgMFpRMIMBIHJWUuwEgMZNIbipEYSC3aBGAkTcgEI3GQ+oL0AEZiIUdtakbShUxwEg/RZKzEQxMwki7kgpF0IROMpAsBjKQJGWAlPWgMXtKCHOhJQvAQL92EcRyfn592HpshQ0I2dKTPPI2K0vSJgTjpLaq6c1tCuKmkdJXnq1UU3beEws9SWmdl69xtB8X5WwF9vWZVx7eo19OBRJxGUpJJafkiWy6za9RK9KAoqqS46sXThqhzCa1fy12wkcIOKKENpVlGkuoSm2w96DSKVlmD9M9QJ4pyCcWfdSlE1XD6LpuecT2mBbSMlXQRxkWnHugnQbO0GO0lVtIVYNoCoIb7RQ97bE8lpKThjtPRGHx3kYLiiytyKEsd+tjcaK2gcPdJtAuN7vPiYRftPov40Mk9VpCJ7Xx68/PdZiVkY7suvbA1ui4fkthx6g8EdPPCXc+I/pfQq1PsZ2wnyNHsMg4bLxg7Av9J3/Ky/bipQljaAAAAAElFTkSuQmCC", "2744": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAM1BMVEVHcEyIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfmIyfm3B0JyAAAAEXRSTlMAn/+PECCAQHDvMFDfz2Cvv2pXDkMAAAIgSURBVHgBzZjRkqwqDEVlSQBaVP//a++Dc1O0aXR0qOqzH5VawAZCwnAtB+PQQR7gXwBJiMOuChSTvz2ODO4IcpDlJigBuHeQAwg3QRElASiHONyUUxJA/eExCeA2R8SSACxH/MUokiEBGE46Hd0LoOaiOs4L4HUOmizJcqZz0FCA0TpufR6Bcu4Rs/liOcN8sYILgBxJliMAyydC/NxASa7dYe2UZPLSHDJA04KlUES/B4A5NkwEaCxKnNGeFQROdFnPQLpNxPjnZwDIwQOkK1AC8CEDQJHql34swHoFWveWP50fIqJDla9AGZXzdgds+jeeg6I23OLn7VjYtZ6DVnaVpRHvJ51emdqgqei0Jm8pMWzU2uQzSA7NQj05SWvGaPQW5EeM8ppED0ileUz5p0U6gvTPMs6o9LILqDVu8XW/c6xBca7H6henZhF293SE1olV/gfJenRPPdGoOm5beB3NL+wKHsAHdpV4DM9h286zHjUEoLLttvTUmPNwX6+NSttreK6p2M3eBfSNqfU3W4Nmvfyh1Vo3ZOywIXsckb6H9kEYSSaMdAps3UJtO/jHdvCPJvh3vY76X5Dy9MpWL7smEVL+ktbMXn+4vyVa4R20PU79Qj218jQZze9FpXRIjzsk7N1LiP5Fzd0yq3/h178UVXn/6+JYOpTrfR4QvvWkEVqPLOkmSFrPPvcfkNKnh6ggdxjXYeTLoPFXz4f/Ac2nGaekiO57AAAAAElFTkSuQmCC", "26a1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAMFBMVEVHcEz/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDP/rDNIzNElAAAAD3RSTlMA7xBgnzDPgCDfj0C/r3DHfpOdAAABLklEQVR42q2XSxLDIAzFbCCBJml9/9v2s3kbdwGKDsBoRvXL1OY5IrpxyjM+GKbs8aUYZPP40gxyevwYxqgRTEi57hAqLSSEc3GhTe80nv2HD5RLkPPoIbzYMi1uESpX3CI09sBCysWFqgcTUnYupFziBUY1QjzYlYoKcmGh0wMLKRcXOiKhglEFQsqFhbb8nYtlF+d0rln6n1GdJ7/SBdJRXeDIRnWBmuWax2s2qvP4RrKLfSRXusCVLHgs0MzAQ/QXzcfg/JtrkivPtZHtFnuxWR5prmJMSFcKhG7/uvlpTEjZsZBycaHn2juv5EpXKI5yiZ6MKhFSLiakUWVCGlUmpFxUiP9DQ9nFcJRLNOVC7wx2paIlo4qEDmM05UIMjSqjKTuiKBdEowrpS7neXD5UXwGvjogAAAAASUVORK5CYII=", "1f7e4": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAKlBMVEVHcEzBaU/BaU/BaU/BaU/BaU/BaU/BaU/BaU/BaU/BaU/BaU/BaU/BaU8g2ORwAAAADnRSTlMAIGCPv9//UJ/vQK+Az1vcyGwAAAESSURBVHja7ZhZDoMwDESBkInNcv/rVmqprBYRAjN/7TuA5S2OPV2FfkhjxkYe09B3NyiWsSNb6S7RJ8cBntr9mmZUmac2bwynWINXi6MBX87cWdHIWnWqOJrxUgkLlzgMz3ARI+0ERtoJrJIfMk8FNylf/eO4iX/204rbrGSCgmUXGB+cIWB6YALJez7NIJm3DIHmlaUEmvQ05KDxeBwkJWrPd0CGgBw1o+s2QMIQxWcbYISEMXLNZhsi/oZ+2pCsIWVPRPZoZWNENthUo1Y2/GXfkeqDlH3ZsiVCtdaIFy1+9VMvo/x6rF/Y+RNCf9TwZxZ/+BGW9Eetic91XkDQSxq8yMLLPmIhSi+N6cU6Xj58AMJUYqG+9bSbAAAAAElFTkSuQmCC", "1f3af": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAwFBMVEVHcEzdLkRTqevdLkTXLELdLkRVrO7ZLULcL0XdLkRJnNyyJTZVrO7dLkRMoOCwJDWxJTZVrO46h8JJnNuxJTaxJTbdLkRVrO46h8LfO0/88/X3y9Dob368UWe8Jzn52Nz///+0MkLqfIrwpK375ehDkc3MzMzysbnQLEHiTmHIrrHt7OzAjYvX6viu1/ZtmsrmYnPsiZaXg65OoN/f399FgLmEgbSCY477pTV6uulheKSjTnHKwsPubTygY4yElYy5hXTLAAAAFXRSTlMAxTlgS+/fIKOJEqK/34CG76+3n8/SMJyDAAADhklEQVR4Xp2YZ3vaMBSFGQFjGtIkreRt9t5kj7b//1/VgmNZEhbIPl/yIc/zcu+5w5IqF2TV7WqHQp2qXbf4v9p3juPctisGummBIarTujlyak2H6fYqxbIbVKOGbVVqDlS7Fgy9qFbTgR4uRgOMXq8O1wUOkrqgCJCLuVlVelVbEVR7fGznuYNwTANyfrmue5eTFgCmDjlPbqLziM5cng+Ggd87yg+GgzllelI4v2pXON6+21PU3XtiZmPGYdyHmp4zn/ZyNT3InDEjYlpy/PGGPZ0+VA5IvF4iJ/R7WqX2gKO2piXWfdrTaw2QC44KqgppwWMdCOVics5AtoYzmg7maSdMRwy0AQcF47pDYrmcIKSSwoCBcjnNtlr5jBPs6Jl2wQblAkce3pscn/09zdUhj9Osqa0Ycs6c5usvOGLBXlsofWaQD07X043+5xlnG1FqKSUbguNrOS8K5+k1Ynz7COIlm1/L60vmfBwiRNCA1YrTos/hqX1G0zDhuCe9HDabzXqdTDBNdSNa7YETCOVmFGj0lnIiGiB2bgGzu0OhPUA7xTPow4W+KN2psXfEmnURUP7wbgUOTUPqgsPqVletDvPi8TnnTWo4XpZ6VvwBrOD+iDM/FjlMMG9AIbtSVQLglRgBPPDo7MWFtkraQwpVM68D+TdCocffOMcP5fiDzG2aykfWktMjxqGf4Ix9BMwd9WmqDAQ7pMwQH0DjtWAh3LsOEjrufQUOQ5cBAfvn/f0fa+iNlLpfBpQoiji6fGoJJ/nr6UDmZs8IiVFwvdlG5SeJvCNZX36jhowJ6S9O7mob0mxE+tFiMlkiM82IGA3thImRdlQ3tGZr5BkkBJC3RswW2/IEWsXg5Cw2w1V74hAC0vmqNVn+yG0REQJSzvI3/Rx1VxGBeOzS58j4AxkTrtncV61uGH2yVVB/2VOaiNoFDhEZZzFZqj9nFTjWxCnnmzUUGi6z2vygNTtxVpOjnuF0ZrXh0Q8gNnIgdakckPlhNGYYrkWfcxpwyPR4PAQGHBLLJStwYJc5hMQzLBDI9AqBFYChIyDxxApcapbAfEdZk2cVK3LNQjgsLU6CQcUufs/ACPoBQLGr6HIRASNzil+OAVA5xa/rscz5CUCJBwQRc4966Z40TEP6jf4p98jCQfdIq/SzT+oyD6fsQ1R8xHB3yj+NzZKk1GjKP9bpZf58qNd/I8iyU3aoy1IAAAAASUVORK5CYII=", "1f4a3": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAXVBMVEVHcEwxNz0xNz0xNz0xNz0xNz0xNz0xNz3xjyYxNz0xNz3M1t0xNz3xjybxjybxjybM1t0xNz3xjyY/RUzbupQxNz39y1j8xFLxjybM1t31ojbRzcbqnEhrc3nvkzFLQoYZAAAAFXRSTlMAn4+/IEBgML/v3+/PYCDPMIDvr+8QJlEXAAABbklEQVR4Xu2X3W6DMAxGExIIobSUtob+bHv/x1xdRbkoWSj+iiZNO1dcHdmJ7WCFsK3Pd+qtwth150C3gzyHc+SAmDieSAecDwuu4zCMVzbJz6lmz/CATbVYxGGMw4ORvyHREFhDhKf2e4ftCsXsT+D1O0+aPZvLB1KQ7CHS7LncvuQtwh7mePfcTTGmTuRhPi8PTnNjxFbaUMDoyj57gmmzVzls0dATTWGjJ5pmPKWhJKYMnmjKepyhlzlmPD0tQf+ksS0xsKn0tJQi5aloMd6t6Cnf5HEe80TaN3n6N3kc6IkYWkrw4DdWggFFTMpjSYBNiAoKoF3WkIAmkxmaW0UiqolIkwiduXywAEjIHxa5/zOaZaWCxFsEb9p1xgg+2PBRu+Lwx58j/IHEQzIqjQNGCPRb0wcB+qPV5teel/FWZSjRG4tUgm4FTBOPdIXwk7xkS01r1Wv0y+pHuPiZaT3LVtGUQLIci0iv63m+AQN77fTNS3ksAAAAAElFTkSuQmCC"};
+'use strict';
+
+const byId = id => document.getElementById(id);
+const rarities = [
+  { name: 'コモン', rate: 56, color: '#a9d6b3' },
+  { name: 'レア', rate: 26, color: '#8bd5ff' },
+  { name: '激レア', rate: 12, color: '#d8aaff' },
+  { name: 'SSR', rate: 5, color: '#ffcf78' },
+  { name: 'UR', rate: 1, color: '#ffa5cc' }
+];
+// Keep the first six IDs stable for collections saved before this update.
+const units = [
+  { name: "弓兵", icon: "1f3f9", tier: 0, note: "連射で先頭を狙う", rate: 0.25, damage: 10, range: 158 },
+  { name: "大砲", icon: "1f4a3", tier: 1, note: "敵の群れに範囲攻撃", rate: 0.85, damage: 16, range: 175, splash: 65 },
+  { name: "泥トラップ", icon: "1f7e4", tier: 0, note: "周囲の敵を足止め", rate: 0.6, damage: 4, range: 124, splash: 100, slow: true },
+  { name: "狙撃兵", icon: "1f3af", tier: 1, note: "遠くの硬い敵を狙う", rate: 0.65, damage: 34, range: 215 },
+  { name: "氷の塔", icon: "2744", tier: 2, note: "範囲攻撃で足止め", rate: 0.53, damage: 11, range: 151, splash: 54, slow: true },
+  { name: "雷の塔", icon: "26a1", tier: 2, note: "広範囲にダメージ", rate: 0.72, damage: 21, range: 170, splash: 82 },
+  { name: "投石兵", icon: "🪨", tier: 0, note: "小範囲に石を投げる", rate: 0.58, damage: 12, range: 155, splash: 31 },
+  { name: "槍兵", icon: "🔱", tier: 0, note: "近距離で素早く突く", rate: 0.23, damage: 13, range: 112 },
+  { name: "スリング兵", icon: "🪃", tier: 0, note: "遠くから小範囲を狙う", rate: 0.65, damage: 10, range: 185, splash: 37 },
+  { name: "油壺投げ", icon: "🏺", tier: 1, note: "早い間隔で足止め", rate: 0.43, damage: 8, range: 144, splash: 62, slow: true },
+  { name: "火矢兵", icon: "🔥", tier: 1, note: "火矢で並んだ敵を攻撃", rate: 0.38, damage: 13, range: 165, splash: 35 },
+  { name: "重槍兵", icon: "🛡️", tier: 1, note: "短い射程で高威力", rate: 0.32, damage: 23, range: 119 },
+  { name: "毒霧使い", icon: "🍄", tier: 2, note: "濃い霧で広く足止め", rate: 0.85, damage: 13, range: 149, splash: 100, slow: true },
+  { name: "連弩兵", icon: "🎯", tier: 2, note: "長射程の高速連射", rate: 0.19, damage: 13, range: 190 },
+  { name: "花火師", icon: "🎆", tier: 2, note: "連続する小爆発", rate: 0.36, damage: 15, range: 153, splash: 52 },
+  { name: "隕石術師", icon: "☄️", tier: 3, note: "特大の爆発を落とす", rate: 1.24, damage: 38, range: 196, splash: 114 },
+  { name: "吹雪の巫女", icon: "🌨️", tier: 3, note: "遠方から大群を減速", rate: 0.63, damage: 15, range: 199, splash: 99, slow: true },
+  { name: "太陽砲", icon: "☀️", tier: 3, note: "広い射程で先頭を貫く", rate: 0.62, damage: 57, range: 244 },
+  { name: "風切り隊長", icon: "🌪️", tier: 3, note: "広範囲に速い連撃", rate: 0.29, damage: 18, range: 166, splash: 66 },
+  { name: "溶岩の巨人", icon: "🌋", tier: 3, note: "近距離の大群に大打撃", rate: 0.64, damage: 30, range: 128, splash: 117 },
+  { name: "天竜", icon: "🐉", tier: 4, note: "遠くの大群を炎で包む", rate: 0.76, damage: 38, range: 214, splash: 112 },
+  { name: "時の番人", icon: "⌛", tier: 4, note: "長射程の広い足止め", rate: 0.45, damage: 18, range: 220, splash: 113, slow: true },
+  { name: "星喰いの魔女", icon: "🌌", tier: 4, note: "特大範囲の星を落とす", rate: 1.35, damage: 58, range: 195, splash: 148 },
+  { name: "月影の剣士", icon: "🌙", tier: 4, note: "近距離で高速範囲攻撃", rate: 0.21, damage: 25, range: 143, splash: 57 },
+  { name: "機神アトラス", icon: "🤖", tier: 4, note: "超長射程の重い連撃", rate: 0.36, damage: 53, range: 260 },
+  { name: '鼓手', icon: '🥁', tier: 0, note: '同じ道の近くの味方の攻撃速度＋20%', aura: { haste: .20, radius: 135, radiusBonus: 85, rhythm: true }, milestone: 'Lv.15 範囲拡大／Lv.30 5発目を強化し、単体攻撃を範囲化／Lv.50 攻撃速度＋100%' },
+  { name: '旗手', icon: '🚩', tier: 1, note: '同じ道の近くの味方の攻撃力＋25%', aura: { power: .25, radius: 150, bossPower: .40 }, milestone: 'Lv.30で味方の対ボスダメージ＋40%' },
+  { name: '霧の笛吹き', icon: '🎶', tier: 0, note: '同じ道の近くの味方の射程＋25%', unlock: 5, aura: { reach: .25, radius: 130, radiusBonus: 105 }, milestone: 'Lv.15で遠いマスにも射程バフが届く' },
+  { name: '戦術参謀', icon: '📜', tier: 1, note: '同じ道の近くの味方の攻撃力と攻撃速度＋18%', unlock: 10, aura: { power: .18, haste: .18, radius: 150 } },
+  { name: '光の奏者', icon: '🎺', tier: 2, note: '同じ道の近くの味方の攻撃速度＋35%', unlock: 15, aura: { haste: .35, radius: 205 } },
+  { name: '砕岩砲兵', icon: '🧱', tier: 2, note: '小範囲に強力な砲撃', unlock: 20, rate: .58, damage: 29, range: 160, splash: 53 },
+  { name: '大工頭', icon: '🛠️', tier: 2, note: '配置するだけで防衛報酬が毎回＋18コイン', unlock: 25, reward: 18 },
+  { name: '月の司祭', icon: '🌕', tier: 3, note: '同じ道の近くの味方の攻撃力＋45%', unlock: 30, aura: { power: .45, radius: 230 } },
+  { name: '氷河の番人', icon: '🧊', tier: 3, note: '広い範囲の敵を凍らせる', unlock: 40, rate: .6, damage: 26, range: 203, splash: 110, slow: true },
+  { name: '双星の指揮官', icon: '✨', tier: 3, note: '左右両方の近くの味方の攻撃速度と射程＋30%', unlock: 50, aura: { haste: .30, reach: .30, radius: 210, both: true } },
+  { name: '彗星竜', icon: '🐲', tier: 4, note: '彗星で群れに大ダメージ', unlock: 60, rate: .55, damage: 52, range: 205, splash: 118 },
+  { name: '黄金の軍師', icon: '👑', tier: 4, note: '左右両方の近くの味方の攻撃力＋55%', unlock: 70, aura: { power: .55, radius: 225, both: true } },
+  { name: '極夜の女王', icon: '🔮', tier: 4, note: '遠くの大群を凍らせて攻撃', unlock: 80, rate: .47, damage: 38, range: 238, splash: 135, slow: true },
+  { name: '黎明の守護神', icon: '🌅', tier: 4, note: '左右両方の近くの味方の攻撃力と攻撃速度＋40%', unlock: 90, aura: { power: .40, haste: .40, radius: 250, both: true } },
+  { name: '百戦の覇王', icon: '🏆', tier: 4, note: '遠くまで届く特大の衝撃波', unlock: 100, rate: .52, damage: 65, range: 240, splash: 155 }
+];
+const dpsRewardWave = 100;
+const finalWave = 1000;
+const waves = [
+  { left: 26, right: 0, hp: 18, speed: 78, interval: .22, kind: '左から小型の群れ' },
+  { left: 24, right: 20, hp: 25, speed: 89, interval: .16, kind: '左右から速い敵' },
+  { left: 19, right: 34, hp: 34, speed: 71, interval: .15, kind: '右に大群、左に重装兵' },
+  { left: 58, right: 50, hp: 36, speed: 68, interval: .065, kind: '左右から一斉に大群' },
+  { left: 46, right: 47, hp: 45, speed: 73, interval: .086, kind: '右の道にボス出現' }
+];
+for (let number = 6; number <= finalWave; number++) {
+  const offset = Math.min(number, dpsRewardWave) - 5;
+  const late = Math.max(0, number - dpsRewardWave);
+  const milestone = number % 100 === 0;
+  const bossName = number === finalWave ? '終焉の巨兵' : number === dpsRewardWave ? '鉄壁の巨兵' : '巨兵';
+  const boss = number % 5 === 0;
+  const bossLane = milestone ? (Math.floor(number / 100) - 1) % 2 : Math.floor(number / 5) % 2;
+  const heavyLane = number % 2;
+  const crowd = Math.min(94, 35 + Math.floor(offset * .65)) +
+    (late ? Math.floor(late / 48) + (number % 4) * 3 : 0);
+  waves.push({
+    left: crowd + (heavyLane === 0 ? 12 : -5),
+    right: crowd + (heavyLane === 1 ? 12 : -5),
+    hp: Math.round(45 + offset * 3.4 + offset ** 2 * .067 + late * 1.55 + late ** 2 * .0012),
+    speed: Math.min(137, 74 + offset * .37 + late * .022 + (late ? (number % 7) * 1.7 : 0)),
+    interval: Math.max(.067, .115 - offset * .0006),
+    boss: boss ? bossLane : null,
+    bossName: milestone ? bossName : null,
+    heavy: heavyLane,
+    kind: milestone ? 'BOSS ' + bossName + ' · ' + (bossLane ? '右' : '左') + 'ルート' : boss ? (bossLane ? '右' : '左') + 'ルートにボス' :
+      (heavyLane ? '右' : '左') + 'から重装兵、反対側から小型の群れ'
+  });
+}
+waves[2].heavy = 0;
+waves[4].boss = 1;
+const roadX = [345, 615];
+const castleBaseHp = 36;
+const castleHpPerLevel = 4;
+const maxLevel = 50;
+let castleLevel = 1;
+
+function castleMaxHp(level = castleLevel) {
+  return castleBaseHp + (level - 1) * castleHpPerLevel;
+}
+const offerCount = 5;
+const slots = Array.from({length: 12}, (_, index) => {
+  const lane = Math.floor(index / 6);
+  return { lane, x: [157, 263, 697, 803][Math.floor(index / 3)],
+    y: 116 + index % 3 * 105, unit: null, bonus: null };
+});
+const key = 'karakuri-fort-collection-v1';
+const bestKey = 'karakuri-fort-best-v1';
+const dpsKey = 'karakuri-fort-dps-v1';
+const runKey = 'karakuri-fort-run-v1';
+const growthKey = 'karakuri-fort-growth-v1';
+const unlockKey = 'karakuri-fort-unlocks-v1';
+function readSave(name) {
+  try { return JSON.parse(localStorage.getItem(name)); } catch { return null; }
+}
+function writeSave(name, value) {
+  try { localStorage.setItem(name, JSON.stringify(value)); } catch {}
+}
+const savedCollection = readSave(key);
+const owned = new Set(Array.isArray(savedCollection) ?
+  savedCollection.filter(id => Number.isInteger(id) && units[id]) : []);
+const savedGrowth = readSave(growthKey);
+const growth = units.map((_, id) => Math.min(5, Math.max(0, Number(savedGrowth?.[id]) || 0)));
+const savedBest = readSave(bestKey);
+let best = Number.isInteger(savedBest) ? Math.max(0, Math.min(finalWave, savedBest)) : 0;
+const savedDps = readSave(dpsKey);
+let hasDpsReward = typeof savedDps === 'boolean' ? savedDps : best >= dpsRewardWave;
+if (typeof savedDps !== 'boolean') writeSave(dpsKey, hasDpsReward);
+const savedUnlocks = readSave(unlockKey);
+const previousUnlocks = Array.isArray(savedUnlocks) ? savedUnlocks : savedUnlocks?.ids;
+const shopUnlocks = new Set(Array.isArray(previousUnlocks) ?
+  previousUnlocks.filter(id => Number.isInteger(id) && units[id] && isShopUnit(units[id])) : []);
+if (savedUnlocks?.version !== 2) {
+  units.forEach((unit, id) => {
+    if (isShopUnit(unit) && (unit.unlock <= best || owned.has(id))) shopUnlocks.add(id);
+  });
+  saveShopUnlocks();
+}
+let wave, hp, coins, phase, offer, picks, pending, selected, enemies, effects, queue, elapsed, speed, drawPool, clearReward;
+
+const premiumBattleControlsEnabled = false;
+let autoLeft = 0;
+let continuous = false;
+let batch = null;
+let tickets = 1;
+let livePhase = 'idle';
+let nextWaveDelay = 0;
+const intermission = 5;
+let moving = false;
+let fastBattle = false;
+let drawTimer;
+let battleClock = 0;
+const tick = 1 / 60;
+
+function isShopUnit(unit) {
+  return Boolean(unit.unlock) && unit.tier >= 3;
+}
+
+function saveShopUnlocks() {
+  writeSave(unlockKey, { version: 2, ids: [...shopUnlocks] });
+}
+
+function isUnlocked(id) {
+  const unit = units[id];
+  return isShopUnit(unit) ? shopUnlocks.has(id) : (unit.unlock ?? 0) <= best;
+}
+
+function unlockCost(unit) {
+  return unit.tier === 4 ? 900 : 450;
+}
+
+function canPurchaseUnlock() {
+  return !autoLeft && (phase === 'draw' || (isLive() && livePhase === 'idle' && !fastBattle));
+}
+
+function purchaseUnlock(id) {
+  const unit = units[id];
+  if (!canPurchaseUnlock() || !unit || !isShopUnit(unit) || isUnlocked(id)) return;
+  const cost = unlockCost(unit);
+  if (coins < cost) return;
+  coins -= cost;
+  shopUnlocks.add(id);
+  saveShopUnlocks();
+  if (isLive()) {
+    buildPool();
+    saveRun(phase === 'clear' ? wave + 1 : wave);
+    render();
+  } else prepare();
+  const result = byId('shop-result');
+  result.textContent = unit.name + 'をガチャに追加しました。';
+  if (byId('shop').open) byId('close-shop').focus();
+}
+
+const canvas = byId('map');
+const ctx = canvas.getContext('2d');
+const ground = document.createElement('canvas');
+ground.width = canvas.width;
+ground.height = canvas.height;
+const art = ground.getContext('2d');
+
+function drawMap() {
+  const terrain = art.createLinearGradient(0, 0, 0, 520);
+  terrain.addColorStop(0, '#1b3c35');
+  terrain.addColorStop(.58, '#516a49');
+  terrain.addColorStop(1, '#283f34');
+  art.fillStyle = terrain;
+  art.fillRect(0, 0, 960, 520);
+  let seed = 374;
+  const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 3600; i++) {
+    art.fillStyle = i % 2 ? '#b6c78114' : '#122b261c';
+    art.fillRect(random() * 960, random() * 520, 1 + random() * 8, 1 + random() * 4);
+  }
+  for (const x of roadX) {
+    art.fillStyle = '#25382c';
+    art.fillRect(x - 47, 0, 94, 431);
+    art.fillStyle = '#8e795c';
+    art.fillRect(x - 39, 0, 78, 431);
+    for (let i = 0; i < 210; i++) {
+      art.fillStyle = i % 2 ? '#b5a27a77' : '#4e513a66';
+      art.fillRect(x - 35 + random() * 66, random() * 424, 3 + random() * 8, 2 + random() * 4);
+    }
+    art.fillStyle = '#f0dda8';
+    art.font = 'bold 22px sans-serif';
+    art.textAlign = 'center';
+    art.fillText(x === roadX[0] ? '左ルート' : '右ルート', x, 44);
+    art.fillText('↓', x, 76);
+  }
+  for (const x of [32, 82, 138, 475, 491, 819, 880, 931]) {
+    for (let i = 0; i < 5; i++) {
+      const y = 26 + i * 91 + random() * 34;
+      art.fillStyle = '#172f2c88';
+      art.beginPath();
+      art.ellipse(x + 9, y + 10, 27, 13, -.2, 0, Math.PI * 2);
+      art.fill();
+      for (let tier = 0; tier < 3; tier++) {
+        art.fillStyle = ['#234b39', '#305d43', '#467354'][tier];
+        art.beginPath();
+        art.moveTo(x, y - 37 + tier * -7);
+        art.lineTo(x - 24 + tier * 5, y + 8 - tier * 9);
+        art.lineTo(x + 24 - tier * 5, y + 8 - tier * 9);
+        art.fill();
+      }
+    }
+  }
+  art.fillStyle = '#263633';
+  art.fillRect(143, 442, 674, 65);
+  art.fillStyle = '#768277';
+  art.fillRect(155, 429, 650, 66);
+  for (let row = 0; row < 4; row++) {
+    for (let i = 0; i < 20; i++) {
+      art.fillStyle = (row + i) % 3 === 0 ? '#9ca592' : '#889386';
+      art.fillRect(160 + i * 32 + row % 2 * 8, 432 + row * 15, 26, 11);
+    }
+  }
+  for (let x = 155; x < 805; x += 45) {
+    art.fillStyle = '#abb29d';
+    art.fillRect(x, 417, 22, 15);
+  }
+  for (const x of roadX) {
+    art.fillStyle = '#313939';
+    art.fillRect(x - 27, 444, 54, 56);
+    art.fillStyle = '#524536';
+    art.fillRect(x - 19, 450, 38, 48);
+    for (let i = -14; i <= 14; i += 7) {
+      art.fillStyle = '#a58e6c';
+      art.fillRect(x + i, 452, 2, 44);
+    }
+  }
+  art.fillStyle = '#bd754b';
+  art.fillRect(439, 425, 82, 60);
+  art.fillStyle = '#ffdf95';
+  art.font = 'bold 38px serif';
+  art.fillText('♜', 480, 465);
+}
+drawMap();
+
+for (const [index, slot] of slots.entries()) {
+  const button = document.createElement('button');
+  button.className = 'slot';
+  button.dataset.slot = index;
+  button.style.left = slot.x / 9.6 + '%';
+  button.style.top = slot.y / 5.2 + '%';
+  button.addEventListener('click', () => selectSlot(index));
+  byId('slots').append(button);
+  slot.button = button;
+}
+
+function reset() {
+  clearTimeout(drawTimer);
+  continuous = false;
+  livePhase = 'idle';
+  tickets = 1;
+  byId('sale-result').textContent = '';
+  byId('jump-status').textContent = '';
+  wave = 0;
+  castleLevel = 1;
+  hp = castleMaxHp();
+  coins = 0;
+  speed = 1;
+  enemies = [];
+  effects = [];
+  for (const slot of slots) slot.unit = null;
+  prepare();
+}
+
+function resetAllData() {
+  clearTimeout(drawTimer);
+  autoLeft = 0;
+  fastBattle = false;
+  owned.clear();
+  shopUnlocks.clear();
+  growth.fill(0);
+  best = 0;
+  hasDpsReward = false;
+  try {
+    for (const name of [key, bestKey, runKey, growthKey, unlockKey, dpsKey]) localStorage.removeItem(name);
+  } catch {}
+  saveShopUnlocks();
+  writeSave(dpsKey, false);
+  byId('shop-result').textContent = '';
+  reset();
+}
+
+function restore() {
+  const saved = readSave(runKey);
+  const savedCastle = saved?.castleLevel ?? 1;
+  if (!Number.isInteger(savedCastle) || savedCastle < 1 || savedCastle > maxLevel) return false;
+  if (!saved || !Number.isInteger(saved.wave) || saved.wave < 0 || saved.wave >= waves.length ||
+      !Number.isInteger(saved.hp) || saved.hp < 1 || saved.hp > castleMaxHp(savedCastle) ||
+      !Number.isInteger(saved.coins) || saved.coins < 0 ||
+      !Array.isArray(saved.slots) || saved.slots.length !== slots.length) return false;
+  for (const tower of saved.slots) {
+    if (tower !== null && (!tower || !Number.isInteger(tower.id) || !units[tower.id] ||
+        !Number.isInteger(tower.level) || tower.level < 1 || tower.level > maxLevel)) return false;
+  }
+  wave = saved.wave;
+  castleLevel = savedCastle;
+  hp = saved.hp;
+  coins = saved.coins;
+  speed = 1;
+  enemies = [];
+  effects = [];
+  slots.forEach((slot, index) => {
+    const tower = saved.slots[index];
+    if (tower && (!Number.isSafeInteger(tower.spent) || tower.spent < 0)) {
+      tower.spent = legacyUpgradeSpend(tower.level);
+    }
+    slot.unit = tower;
+  });
+  tickets = Number.isInteger(saved.tickets) && saved.tickets >= 0 ?
+    Math.min(saved.tickets, waves.length + 1) : 1;
+  if (saved.continuous && saved.slots.some(Boolean)) {
+    continuous = true;
+    offer = validOffer(saved.offer, saved.batch) ? saved.offer : [];
+    batch = offer.length ? saved.batch ?? null : null;
+    pending = Array.isArray(saved.placement) && saved.placement.length <= 2 &&
+      new Set(saved.placement).size === saved.placement.length &&
+      saved.placement.every(id => offer.includes(id)) ? saved.placement : [];
+    livePhase = pending.length ? 'place' : offer.length ? 'reveal' : 'idle';
+    picks = [];
+    buildPool();
+    startBattle();
+  } else {
+    prepare(saved.offer, true, saved.batch);
+  }
+  return true;
+}
+
+function saveRun(nextWave = wave, savedOffer = offer) {
+  writeSave(runKey, {
+    wave: nextWave, hp, castleLevel, coins, tickets, continuous,
+    offer: savedOffer, batch: savedOffer.length ? batch : null,
+    placement: savedOffer.length && livePhase === 'place' ? pending : [],
+    slots: slots.map(slot => slot.unit && {
+      id: slot.unit.id, level: slot.unit.level,
+      spent: slot.unit.spent ?? legacyUpgradeSpend(slot.unit.level)
+    })
+  });
+}
+
+function validOffer(cards, savedBatch) {
+  if (!Array.isArray(cards) || new Set(cards).size !== cards.length ||
+      !cards.every(id => Number.isInteger(id) && owned.has(id))) return false;
+  if (!savedBatch) return cards.length === offerCount;
+  const { count, groups } = savedBatch;
+  return Number.isInteger(count) && count >= 2 && count <= waves.length + 1 &&
+    Array.isArray(groups) && groups.length === 3 &&
+    groups.every(group => Array.isArray(group) && group.length <= 2) &&
+    groups[0].length === 2 && groups.flat().join(',') === cards.join(',');
+}
+
+function buildPool() {
+  const available = units.flatMap((unit, id) => isUnlocked(id) ? [id] : []);
+  const counts = rarities.map((_, tier) => available.filter(id => units[id].tier === tier).length);
+  drawPool = available.map(id => {
+    const tier = units[id].tier;
+    return { id, weight: rarities[tier].rate / counts[tier] * (owned.has(id) ? 1.5 : 1) };
+  });
+}
+
+function prepare(savedOffer = [], refresh = true, savedBatch = null) {
+  phase = validOffer(savedOffer, savedBatch) ? 'reveal' : 'draw';
+  offer = phase === 'reveal' ? savedOffer : [];
+  batch = phase === 'reveal' ? savedBatch : null;
+  livePhase = 'idle';
+  buildPool();
+  picks = [];
+  pending = [];
+  selected = null;
+  moving = false;
+  saveRun();
+  if (refresh) render();
+}
+
+const batchLabels = ['高レア', '高DPS', '強バフ'];
+
+function draftDps(id) {
+  const unit = units[id];
+  return unit.rate ? unit.damage * (1 + growth[id] * .05) / unit.rate : 0;
+}
+
+function buffStrength(id) {
+  const aura = units[id].aura;
+  if (!aura) return 0;
+  const total = (aura.power ?? 0) + (aura.haste ?? 0) + (aura.reach ?? 0);
+  return total * (1 + growth[id] * .05) * (aura.both ? 2 : 1);
+}
+
+function shortlist(drawn) {
+  const remaining = [...new Set(drawn)];
+  const groups = [];
+  for (const score of [
+    id => units[id].tier + 1,
+    draftDps,
+    buffStrength
+  ]) {
+    const group = remaining.filter(id => score(id) > 0)
+      .sort((a, b) => score(b) - score(a) || units[b].tier - units[a].tier || draftDps(b) - draftDps(a))
+      .slice(0, 2);
+    groups.push(group);
+    for (const id of group) remaining.splice(remaining.indexOf(id), 1);
+  }
+  return groups;
+}
+
+function drawFive() {
+  buildPool();
+  const pool = drawPool.slice();
+  const drawn = [];
+  while (drawn.length < offerCount) {
+    let draw = Math.random() * pool.reduce((sum, entry) => sum + entry.weight, 0);
+    const index = pool.findIndex(entry => (draw -= entry.weight) < 0);
+    drawn.push(pool.splice(index < 0 ? pool.length - 1 : index, 1)[0].id);
+  }
+  for (const id of drawn) {
+    if (owned.has(id)) growth[id] = Math.min(5, growth[id] + 1);
+    owned.add(id);
+  }
+  return drawn;
+}
+
+function rollOffer(count = 1) {
+  if (count < 1 || count > tickets || offer.length) return false;
+  tickets -= count;
+  const drawn = Array.from({length: count}, drawFive).flat();
+  batch = count > 1 ? { count, groups: shortlist(drawn) } : null;
+  offer = batch ? batch.groups.flat() : drawn;
+  writeSave(key, [...owned]);
+  writeSave(growthKey, growth);
+  if (isLive() && phase === 'fight') {
+    const checkpoint = readSave(runKey);
+    if (checkpoint) writeSave(runKey, { ...checkpoint, tickets, offer, batch });
+  } else saveRun(isLive() && phase === 'clear' ? wave + 1 : wave);
+  return true;
+}
+
+function isLive() {
+  return continuous && !autoLeft && (phase === 'fight' || phase === 'clear');
+}
+
+function setGachaPhase(state) {
+  if (isLive()) livePhase = state;
+  else phase = state;
+}
+
+function drawOffer(count = 1) {
+  if (!rollOffer(count)) return;
+  byId('sale-result').textContent = '';
+  setGachaPhase('rolling');
+  render();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  drawTimer = setTimeout(() => {
+    if (phase === 'lost' || phase === 'won') return;
+    setGachaPhase('reveal');
+    render();
+    byId('action').focus({preventScroll: true});
+  }, reducedMotion ? 50 : batch ? 1600 : 1450);
+}
+
+function placementCost(level) {
+  const steps = level - 1;
+  return 20 + steps * 10 + Math.floor(steps ** 2 * 1.65);
+}
+
+function legacyUpgradeSpend(level) {
+  let spent = 0;
+  for (let previous = 1; previous < level; previous++) {
+    spent += previous <= 2 ? previous * 20 :
+      40 + (previous - 2) * 12 + Math.max(0, previous - 20) * 8;
+  }
+  return spent;
+}
+
+function salePrice(tower) {
+  return 5 + Math.floor((tower.spent ?? legacyUpgradeSpend(tower.level)) / 2);
+}
+
+function canMove() {
+  return phase === 'draw' || phase === 'place';
+}
+
+function isLivePlacement() {
+  return isLive() && !fastBattle && pending.length > 0 && ['choose', 'place'].includes(livePhase);
+}
+
+function canSelectUnit() {
+  return !autoLeft && (phase !== 'fight' || !fastBattle);
+}
+
+function selectSlot(index) {
+  if (!canSelectUnit()) return;
+  const slot = slots[index];
+  const livePlacement = isLivePlacement();
+  if (!canMove() && !livePlacement) {
+    if (!slot.unit) return;
+    selected = selected === index ? null : index;
+    moving = false;
+    render();
+    return;
+  }
+  if (pending.length) {
+    if (slot.unit && selected !== index) {
+      selected = index;
+      render();
+      return;
+    }
+    if (slot.unit) {
+      const sale = salePrice(slot.unit);
+      coins += sale;
+      byId('sale-result').textContent = units[slot.unit.id].name + 'を売却 · ＋' + sale + 'コイン';
+    }
+    slot.unit = { id: pending.shift(), level: 1, spent: 0, cooldown: 0 };
+    selected = null;
+    if (livePlacement) {
+      if (pending.length) livePhase = 'place';
+      else finishLiveOffer();
+    }
+  } else if (selected !== null && selected !== index && (moving || !slot.unit)) {
+    [slots[selected].unit, slot.unit] = [slot.unit, slots[selected].unit];
+    selected = index;
+  } else {
+    selected = slot.unit && selected !== index ? index : null;
+  }
+  moving = false;
+  if (phase === 'draw') saveRun();
+  render();
+}
+
+function finishLiveOffer() {
+  livePhase = 'idle';
+  batch = null;
+  offer = [];
+  picks = [];
+  pending = [];
+  if (phase === 'clear') saveRun(wave + 1, []);
+}
+
+function updateBuffs() {
+  for (const slot of slots) {
+    const bonus = { power: 0, haste: 0, reach: 0, bossPower: 0, rhythm: false };
+    for (const source of slots) {
+      if (source === slot || !source.unit) continue;
+      const aura = units[source.unit.id].aura;
+      if (!aura || (!aura.both && source.lane !== slot.lane)) continue;
+      const level = source.unit.level;
+      const radius = aura.radius + (level >= 15 ? aura.radiusBonus ?? 0 : 0);
+      if (Math.abs(source.y - slot.y) > radius) continue;
+      const bonusLevels = level - 1;
+      const scale = (1 + Math.min(bonusLevels, 10) * .055 + Math.max(0, bonusLevels - 10) * .012) * (1 + growth[source.unit.id] * .05);
+      bonus.power = Math.max(bonus.power, (aura.power ?? 0) * scale);
+      bonus.reach = Math.max(bonus.reach, (aura.reach ?? 0) * scale);
+      const haste = aura.rhythm ?
+        Math.min(1, (.20 + bonusLevels * .80 / (maxLevel - 1)) * (1 + growth[source.unit.id] * .05)) :
+        (aura.haste ?? 0) * scale;
+      bonus.haste = Math.max(bonus.haste, haste);
+      if (level >= 30) {
+        bonus.bossPower = Math.max(bonus.bossPower, aura.bossPower ?? 0);
+        bonus.rhythm ||= Boolean(aura.rhythm);
+      }
+    }
+    slot.bonus = bonus;
+  }
+}
+
+function attackDamage(slot, unit) {
+  const tower = slot.unit;
+  return unit.damage * (1 + (tower.level - 1) * .65) * (1 + slot.bonus.power) * (1 + growth[tower.id] * .05);
+}
+
+function attackInterval(slot, unit) {
+  return unit.rate / (1 + slot.bonus.haste);
+}
+
+function compactDps(value) {
+  return value >= 100 ? (Math.round(value / 100) / 10) + 'k' : value.toFixed(1);
+}
+
+function dpsValue(slot, unit) {
+  const rhythm = slot.bonus.rhythm ? 1.10 : 1;
+  return unit.rate ? compactDps(attackDamage(slot, unit) * rhythm / attackInterval(slot, unit)) : '—';
+}
+
+function maxPicks(inLive) {
+  return batch || (!inLive && !slots.some(slot => slot.unit)) ? 2 : 1;
+}
+
+function hasValidPicks(inLive) {
+  return batch ? picks.length > 0 && picks.length <= maxPicks(inLive) : picks.length === maxPicks(inLive);
+}
+
+function canUpgradeInBattle() {
+  return phase === 'fight' && !autoLeft && !fastBattle;
+}
+
+function upgrade() {
+  if (!canSelectUnit()) return;
+  const unit = slots[selected]?.unit;
+  if (!unit || unit.level >= maxLevel) return;
+  const cost = placementCost(unit.level);
+  if (coins < cost) return;
+  coins -= cost;
+  unit.spent = (unit.spent ?? legacyUpgradeSpend(unit.level)) + cost;
+  unit.level++;
+  saveUpgrades();
+  render();
+}
+
+function saveUpgrades() {
+  if (phase === 'clear') saveRun(wave + 1);
+  else if (['draw', 'rolling', 'reveal', 'choose'].includes(phase)) saveRun();
+}
+
+function castleUpgradeCost() {
+  const steps = castleLevel - 1;
+  return 65 + steps * 18 + Math.floor(steps ** 2 * .95);
+}
+
+function upgradeCastle() {
+  const cost = castleUpgradeCost();
+  if (!canSelectUnit() || hp <= 0 || castleLevel >= maxLevel || coins < cost) return;
+  coins -= cost;
+  castleLevel++;
+  hp += castleHpPerLevel;
+  saveUpgrades();
+  render();
+  byId('shop-result').textContent = '城をLv.' + castleLevel + 'に強化 · 最大耐久＋' + castleHpPerLevel;
+}
+
+function updateCastleButton() {
+  const button = byId('castle-upgrade');
+  const cost = castleUpgradeCost();
+  const label = castleLevel >= maxLevel ? '最大レベル' : '城を強化 · ' + cost + 'コイン';
+  button.disabled = !canSelectUnit() || hp <= 0 || castleLevel >= maxLevel || coins < cost;
+  if (button.textContent !== label) button.textContent = label;
+  const status = byId('castle-status');
+  const summary = '城 Lv.' + castleLevel + ' / ' + maxLevel + ' · 耐久 ' + hp + ' / ' + castleMaxHp();
+  if (status.textContent !== summary) status.textContent = summary;
+}
+
+function planBulkUpgrade() {
+  const targets = slots.flatMap(slot => slot.unit ? [{ tower: slot.unit, level: slot.unit.level, cost: 0 }] : []);
+  let remaining = coins;
+  for (let level = 1; level < maxLevel; level++) {
+    const cost = placementCost(level);
+    for (const target of targets) {
+      if (target.level !== level || remaining < cost) continue;
+      target.level++;
+      target.cost += cost;
+      remaining -= cost;
+    }
+  }
+  return { targets, cost: coins - remaining };
+}
+
+function updateBulkButton() {
+  const button = byId('bulk-upgrade');
+  const cost = canSelectUnit() ? planBulkUpgrade().cost : 0;
+  const label = cost ? 'お任せ強化 · ' + cost + 'コイン' : 'お任せ強化';
+  button.disabled = !cost;
+  if (button.textContent !== label) button.textContent = label;
+}
+
+function bulkUpgrade() {
+  if (!canSelectUnit()) return;
+  const plan = planBulkUpgrade();
+  if (!plan.cost) return;
+  coins -= plan.cost;
+  for (const { tower, level, cost } of plan.targets) {
+    if (!cost) continue;
+    tower.spent = (tower.spent ?? legacyUpgradeSpend(tower.level)) + cost;
+    tower.level = level;
+  }
+  saveUpgrades();
+  render();
+  byId('shop-result').textContent = '均等に強化しました · ' + plan.cost + 'コイン使用';
+}
+
+function autoPrepareWave() {
+  const plan = waves[wave];
+  const vacancies = slots.filter(slot => !slot.unit);
+  if (vacancies.length) {
+    if (!offer.length && !rollOffer()) { startBattle(); return; }
+    const ranked = offer.slice().sort((a, b) => units[b].tier - units[a].tier);
+    for (const id of ranked.slice(0, wave === 0 ? 2 : 1)) {
+      if (!vacancies.length) break;
+      const scores = [plan.left, plan.right].map((count, lane) => count /
+        (1 + slots.filter(slot => slot.lane === lane && slot.unit && units[slot.unit.id].rate).length));
+      const lane = scores[1] > scores[0] ? 1 : 0;
+      const index = vacancies.findIndex(slot => slot.lane === lane);
+      const slot = vacancies.splice(index < 0 ? 0 : index, 1)[0];
+      slot.unit = { id, level: 1, spent: 0, cooldown: 0 };
+    }
+  }
+  offer = [];
+  batch = null;
+  startBattle();
+}
+
+function beginAuto(count) {
+  if (!premiumBattleControlsEnabled) return;
+  if (autoLeft || !['draw', 'reveal', 'clear'].includes(phase) || (isLive() && livePhase !== 'idle')) return;
+  continuous = false;
+  if (phase === 'clear') prepareNextAuto();
+  autoLeft = Math.min(count, waves.length - wave);
+  autoPrepareWave();
+}
+
+function prepareNextAuto() {
+  wave++;
+  prepare([], false);
+}
+
+function startBattle() {
+  const plan = waves[wave];
+  queue = [plan.left, plan.right].flatMap((count, lane) =>
+    Array.from({length: count}, (_, index) => ({
+      lane, time: index * plan.interval + lane * .25,
+      heavy: plan.heavy === lane && index % 4 === 0,
+      boss: plan.boss === lane && index === count - 1,
+      bossName: plan.boss === lane && index === count - 1 ? plan.bossName : null
+    }))
+  ).sort((a, b) => b.time - a.time);
+  elapsed = 0;
+  battleClock = 0;
+  fastBattle = false;
+  enemies = [];
+  effects = [];
+  for (const slot of slots) {
+    if (!slot.unit) continue;
+    slot.unit.cooldown = 0;
+    slot.unit.shots = 0;
+  }
+  const keepSelection = isLive();
+  updateBuffs();
+  phase = 'fight';
+  if (autoLeft) fastBattle = true;
+  if (continuous) saveRun();
+  if (!keepSelection) selected = null;
+  render();
+}
+
+function battle(dt) {
+  elapsed += dt;
+  const plan = waves[wave];
+  while (queue.length && queue.at(-1).time <= elapsed) {
+    const spawn = queue.pop();
+    const health = plan.hp * (spawn.bossName ? 24 : spawn.boss ? 11 : spawn.heavy ? 2.65 : 1);
+    enemies.push({ ...spawn, x: roadX[spawn.lane] + Math.random() * 64 - 32,
+      y: -12, hp: health, max: health, slow: 0, stride: Math.random() * 6 });
+  }
+  for (const enemy of enemies) {
+    enemy.y += plan.speed * dt * (enemy.boss ? .65 : enemy.heavy ? .78 : 1) * (enemy.slow > 0 ? .47 : 1);
+    enemy.slow -= dt;
+    if (enemy.y >= 448) {
+      const pressure = Math.floor((wave + 1) / 200);
+      const damage = enemy.bossName ? 26 + pressure * 7 :
+        enemy.boss ? 12 + pressure * 3 : enemy.heavy ? 2 + pressure * 2 : 1 + pressure;
+      hp = Math.max(0, hp - damage);
+      enemy.hp = 0;
+    }
+  }
+  for (const slot of slots) {
+    const tower = slot.unit;
+    if (!tower) continue;
+    tower.cooldown -= dt;
+    if (tower.cooldown > 0) continue;
+    const unit = units[tower.id];
+    if (!unit.rate) continue;
+    let target = null;
+    for (const enemy of enemies) {
+      if (enemy.hp > 0 && enemy.lane === slot.lane && Math.abs(enemy.y - slot.y) <= unit.range * (1 + slot.bonus.reach) &&
+          (!target || enemy.y > target.y)) target = enemy;
+    }
+    if (!target) continue;
+    tower.cooldown = attackInterval(slot, unit);
+    tower.shots = slot.bonus.rhythm ? ((tower.shots ?? 0) + 1) % 5 : 0;
+    const accented = slot.bonus.rhythm && tower.shots === 0;
+    const splash = unit.splash || (accented ? 52 : 0);
+    const damage = attackDamage(slot, unit) * (accented ? 1.5 : 1);
+    if (!fastBattle) effects.push({ x: target.x, y: target.y, fromX: slot.x, fromY: slot.y,
+      t: accented ? .35 : .23, radius: splash || 13, slow: unit.slow, accented });
+    for (const enemy of splash ? enemies : [target]) {
+      if (enemy.hp <= 0 || enemy.lane !== target.lane || Math.abs(enemy.y - target.y) > splash) continue;
+      const splashFactor = enemy === target || unit.splash ? 1 : .5;
+      const bossFactor = enemy.boss ? 1 + slot.bonus.bossPower : 1;
+      enemy.hp -= damage * splashFactor * bossFactor;
+      if (unit.slow) enemy.slow = 1.1;
+      if (enemy.hp <= 0) {
+        coins += enemyCoinDrop(enemy);
+        if (!fastBattle) effects.push({ x: enemy.x, y: enemy.y, t: .55, coin: true });
+      }
+    }
+  }
+  enemies = enemies.filter(enemy => enemy.hp > 0);
+  if (hp === 0) {
+    writeSave(runKey, null);
+    phase = 'lost';
+    clearTimeout(drawTimer);
+    autoLeft = 0;
+    fastBattle = false;
+    render();
+  } else if (!queue.length && !enemies.length) {
+    clearReward = waveCoinReward();
+    if (wave + 1 === dpsRewardWave) {
+      hasDpsReward = true;
+      writeSave(dpsKey, true);
+    }
+    coins += clearReward;
+    tickets++;
+    hp = Math.min(castleMaxHp(), hp + 3);
+    best = Math.max(best, wave + 1);
+    writeSave(bestKey, best);
+    phase = wave === waves.length - 1 ? 'won' : 'clear';
+    if (phase === 'won') {
+      clearTimeout(drawTimer);
+      writeSave(runKey, null);
+    } else {
+      nextWaveDelay = intermission;
+      saveRun(wave + 1, continuous ? offer : []);
+    }
+    fastBattle = false;
+    if (autoLeft) autoLeft--;
+    render();
+  }
+}
+
+function enemyCoinDrop(enemy, waveNumber = wave + 1) {
+  const base = 1 + Math.floor((waveNumber - 1) / 25);
+  return base * (enemy.bossName ? 80 : enemy.boss ? 15 : enemy.heavy ? 4 : 1);
+}
+
+function waveCoinReward(waveNumber = wave + 1) {
+  return 12 + Math.floor((waveNumber - 1) * .48) + slots.reduce((total, slot) => {
+    const reward = slot.unit && units[slot.unit.id].reward;
+    return reward ? total + reward + slot.unit.level - 1 : total;
+  }, 0);
+}
+
+function jumpWaves() {
+  if (autoLeft || phase === 'won' || phase === 'lost') return;
+  const start = wave + (phase === 'clear' ? 1 : 0);
+  const destination = Math.min(start + 20, waves.length - 1);
+  const skipped = destination - start;
+  if (skipped <= 0) return;
+  let reward = 0;
+  for (let index = start; index < destination; index++) reward += waveCoinReward(index + 1);
+  wave = destination;
+  coins += reward;
+  if (phase === 'fight' || phase === 'clear') {
+    continuous = true;
+    buildPool();
+    startBattle();
+  } else {
+    const checkpoint = readSave(runKey);
+    if (checkpoint) writeSave(runKey, { ...checkpoint, wave, coins: checkpoint.coins + reward });
+    render();
+  }
+  byId('jump-status').textContent = skipped + 'ウェーブスキップ · ＋' + reward + 'コイン';
+}
+
+function updateStats() {
+  byId('wave').textContent = (wave + 1) + ' / ' + waves.length;
+  byId('hp').textContent = hp + ' / ' + castleMaxHp();
+  byId('coins').textContent = coins;
+  byId('best').textContent = best;
+  byId('tickets').textContent = tickets;
+  byId('next-wave').hidden = !isLive() || phase !== 'clear';
+  if (!byId('next-wave').hidden) byId('next-wave').textContent = '次のウェーブまで ' + Math.ceil(nextWaveDelay) + '秒';
+  if (canUpgradeInBattle() && selected !== null) updateUpgradeButton();
+  if (byId('shop').open) {
+    byId('shop-balance').textContent = '所持コイン　' + coins;
+    updateBulkButton();
+    updateCastleButton();
+    for (const button of byId('shop-items').querySelectorAll?.('[data-unlock]') ?? []) {
+      const id = Number(button.dataset.unlock);
+      button.disabled = !canPurchaseUnlock() || isUnlocked(id) || coins < unlockCost(units[id]);
+    }
+  }
+}
+
+function updateUpgradeButton() {
+  const tower = slots[selected]?.unit;
+  if (!tower) return;
+  const cost = placementCost(tower.level);
+  const button = byId('upgrade');
+  button.disabled = tower.level >= maxLevel || coins < cost;
+  button.textContent = tower.level >= maxLevel ? '最大レベル' : '強化 · ' + cost + 'コイン';
+}
+
+function unitIcon(unit) {
+  if (!/^[0-9a-f]+$/.test(unit.icon)) {
+    return '<span class="icon glyph" aria-hidden="true">' + unit.icon + '</span>';
+  }
+  return '<img class="icon" src="' + embeddedIcons[unit.icon] + '" width="26" height="26" alt="">';
+}
+
+function unlockMessage() {
+  const names = units.filter(unit => !isShopUnit(unit) && unit.unlock === wave + 1).map(unit => unit.name);
+  return names.length ? ' ガチャ解禁：' + names.join('、') : '';
+}
+
+function buffText(slot) {
+  const unit = units[slot.unit.id];
+  if (!unit.rate) return [unit.note, unit.milestone].filter(Boolean).join(' · ');
+  const labels = { power: '攻撃力', haste: '攻撃速度', reach: '射程', bossPower: '対ボス' };
+  const bonuses = Object.entries(slot.bonus).filter(([stat, amount]) => labels[stat] && amount > 0)
+    .map(([stat, amount]) => labels[stat] + ' +' + Math.round(amount * 100) + '%');
+  if (slot.bonus.rhythm) bonuses.push('5発目＋50%' + (unit.splash ? '' : '・範囲化'));
+  return bonuses.join(' / ');
+}
+
+function cardView(unit) {
+  return '<span class="rarity" style="--tier:' + rarities[unit.tier].color + '">' +
+    rarities[unit.tier].name + '</span>' + unitIcon(unit) + '<strong>' +
+    unit.name + '</strong><small>' + unit.note + '</small>';
+}
+
+function renderShop() {
+  updateBulkButton();
+  updateCastleButton();
+  const canPurchase = canPurchaseUnlock();
+  byId('shop-balance').textContent = '所持コイン　' + coins;
+  byId('shop-note').textContent = canPurchase ?
+    '解禁すると、以降のガチャに登場します。' :
+    'オートやガチャ操作を終えると購入できます。';
+  byId('shop-items').innerHTML = units.map((unit, id) => {
+    if (!isShopUnit(unit)) return '';
+    const cost = unlockCost(unit);
+    const unlocked = isUnlocked(id);
+    const label = unlocked ? '解禁済み' : cost + 'コインで解禁';
+    return '<div class="card">' + cardView(unit) +
+
+      '<button class="purchase" data-unlock="' + id + '"' +
+      (!canPurchase || unlocked || coins < cost ? ' disabled' : '') + '>' + label + '</button></div>';
+  }).join('');
+}
+
+function render() {
+  updateStats();
+  updateBuffs();
+  byId('dps-reward').hidden = !hasDpsReward;
+  byId('collection').textContent = owned.size + ' / ' + units.length;
+  if (byId('shop').open) renderShop();
+  const book = byId('book');
+  if (!book.hidden) {
+    book.innerHTML = '<h2>ユニット図鑑</h2><p>同じキャラが出ると育成Lv.がアップ（最大6）。一部のSSR・URはコインショップで解禁できます。</p>' +
+      rarities.map((rarity, tier) => '<h3 style="color:' + rarity.color + '">' + rarity.name +
+        '</h3><div class="book-grid">' + units.map((unit, id) => {
+          if (unit.tier !== tier) return '';
+          const label = owned.has(id) ? '育成Lv.' + (growth[id] + 1) : isUnlocked(id) ?
+            '排出対象' : isShopUnit(unit) ? 'コインショップで解禁' : 'ウェーブ' + unit.unlock + 'クリアで解禁';
+          return '<div class="card">' + cardView(unit) + '<small>' + label + '</small>' +
+            (unit.milestone ? '<small>' + unit.milestone + '</small>' : '') + '</div>';
+        }).join('') + '</div>').join('');
+  }
+  const inLive = isLive();
+  const view = inLive && livePhase !== 'idle' ? livePhase : phase;
+  const picksNeeded = maxPicks(inLive);
+  const liveRoll = byId('live-roll');
+  liveRoll.hidden = !inLive || livePhase !== 'idle' || fastBattle;
+  liveRoll.disabled = tickets <= 0;
+  byId('close-gacha').hidden = !inLive || livePhase !== 'draw';
+  const useAll = byId('use-all-tickets');
+  useAll.hidden = view !== 'draw' || tickets < 2 || Boolean(autoLeft);
+  useAll.textContent = '全部使う（' + tickets + '枚）';
+  const gacha = byId('gacha');
+  gacha.hidden = !['draw', 'rolling', 'reveal'].includes(view);
+  gacha.classList.toggle('rolling', view === 'rolling');
+  gacha.classList.toggle('revealed', view === 'reveal');
+  byId('odds').hidden = view !== 'draw';
+  byId('capsules').innerHTML = ['rolling', 'reveal'].includes(view) ? offer.map((id, index) =>
+    '<span class="capsule" style="--tier:' + rarities[units[id].tier].color + ';--delay:' + index * 150 +
+    'ms">' + (view === 'reveal' ? unitIcon(units[id]) + '<small>' + rarities[units[id].tier].name + '</small>' : '') +
+    '</span>').join('') : '';
+  if (view === 'draw') {
+    const total = drawPool.reduce((sum, entry) => sum + entry.weight, 0);
+    byId('rates').innerHTML = rarities.map((rarity, tier) => {
+      const weight = drawPool.reduce((sum, entry) => sum + (units[entry.id].tier === tier ? entry.weight : 0), 0);
+      return '<span style="color:' + rarity.color + '">' + rarity.name + ' ' + (100 * weight / total).toFixed(1) + '%</span>';
+    }).join('');
+  }
+  const action = byId('action');
+  const descriptions = {
+    draw: ['ガチャ', 'ハンドルを回してカプセルを5個ゲット。', '無料で回す'],
+    rolling: ['ガチャ', 'カプセルが出てきます。', '抽選中…'],
+    reveal: ['カプセルが出た！', batch ?
+      batch.count + '枚で引いた全キャラを図鑑に登録。選抜 ' + offer.length + '体から配備できます。' :
+      '出た5体を図鑑に登録しました。', 'キャラ選びへ'],
+    choose: ['キャラ選び', (batch ? '最大2体。2体置く場合は配置前にカードを2枚選択。' : '配備するキャラを' + picksNeeded + '体選択。') + (slots.every(slot => slot.unit) ? ' 満員のため見送りも可能。' : ''), '配置へ'],
+    place: ['ユニット配置', pending.length ? units[pending[0]].name + 'を配置（残り' + pending.length + '体）。既存枠は2回押すと入れ替え。' : '配置済みのユニットは移動・強化できます。', '迎撃開始'],
+    fight: ['迎撃中', canUpgradeInBattle() ? '配置済みのキャラをタップして戦闘中に強化。' : 'ユニットは自動で攻撃します。', '迎撃中'],
+    clear: ['ウェーブ突破', '防衛報酬 +' + clearReward + 'コイン、ガチャ券＋1、耐久は最大3回復。' + (wave + 1 === dpsRewardWave ? ' クリア報酬「DPSわかる君」を入手！' : '') + unlockMessage(), '次のウェーブ'],
+    won: ['防衛成功！', 'ウェーブ1000をクリアしました！', 'もう一度遊ぶ'],
+    lost: ['砦が陥落', '図鑑の所持ユニットを引き継いで再挑戦できます。', 'もう一度遊ぶ']
+  };
+  const [title, hint, label] = descriptions[view];
+  byId('stage').textContent = title;
+  byId('hint').textContent = hint;
+  byId('status').textContent = autoLeft ? 'オート · 残り ' + autoLeft + ' ウェーブ' : phase === 'fight' ? '迎撃中 · ' + waves[wave].kind :
+    ['draw', 'rolling', 'reveal', 'choose', 'place'].includes(view) ? '敵の予告 · ' + waves[wave].kind : '';
+  action.textContent = inLive && view === 'choose' ? '配置マスへ' : label;
+  action.hidden = inLive && (view === 'fight' || view === 'place');
+  action.disabled = Boolean(autoLeft) || view === 'fight' || (view === 'draw' && !tickets) || view === 'rolling' || (view === 'choose' && !hasValidPicks(inLive)) || (view === 'place' && pending.length > 0);
+  const autoReady = premiumBattleControlsEnabled && !autoLeft && ['draw', 'reveal', 'clear'].includes(phase) && (!inLive || livePhase === 'idle');
+  byId('auto-start').hidden = !autoReady;
+  byId('auto-stop').hidden = !premiumBattleControlsEnabled || !autoLeft;
+  byId('speed').hidden = phase !== 'fight' || fastBattle;
+  byId('skip-battle').hidden = !premiumBattleControlsEnabled || phase !== 'fight' || fastBattle;
+  byId('skip').hidden = view !== 'choose' || !slots.every(slot => slot.unit);
+  byId('speed').textContent = '速度 ×' + speed;
+
+  const editing = canMove();
+  const placing = pending.length > 0 && (editing || isLivePlacement());
+  renderDeploymentTray(placing);
+  const placementHint = byId('placement-hint');
+  placementHint.hidden = !placing;
+  if (placing) placementHint.textContent = units[pending[0]].name + 'を配置 · 下のキャラを光っているマスへスライド';
+  if (placing && slots.every(slot => slot.unit)) {
+    placementHint.textContent = units[pending[0]].name + 'を配置 · 下のキャラを入れ替え先へスライド';
+  }
+  for (const [index, slot] of slots.entries()) {
+    const unit = slot.unit && units[slot.unit.id];
+    slot.button.classList.toggle('boosted', Boolean(unit?.rate && Object.values(slot.bonus).some(value => value > 0)));
+    slot.button.classList.toggle('filled', Boolean(unit));
+    slot.button.classList.toggle('draggable-unit', editing && Boolean(unit) && !placing);
+    slot.button.classList.toggle('placement-target', placing && !unit);
+    slot.button.classList.toggle('selected', selected === index);
+    const selectable = editing || isLivePlacement() || (canSelectUnit() && Boolean(unit));
+    slot.button.classList.toggle('locked', !selectable);
+    slot.button.disabled = !selectable;
+    const dps = unit && hasDpsReward ? dpsValue(slot, unit) : '';
+    slot.button.classList.toggle('shows-dps', Boolean(dps));
+    slot.button.innerHTML = unit ? unitIcon(unit) + '<small>Lv.' + slot.unit.level + '</small>' +
+      (dps ? '<small class="dps-badge">' + dps + '</small>' : '') : '+';
+    slot.button.setAttribute('aria-label', (slot.lane ? '右' : '左') + (index % 6 + 1) + '番 ' + (unit ? unit.name : '空きマス') + (dps ? ' DPS ' + dps : ''));
+  }
+  const cards = byId('cards');
+  cards.replaceChildren();
+  const groups = view === 'choose' ? batch?.groups ?? [offer] : [];
+  for (const [groupIndex, group] of groups.entries()) {
+    if (batch) {
+      const heading = document.createElement('div');
+      heading.className = 'batch-heading';
+      heading.style.gridColumn = groupIndex + 1;
+      heading.style.gridRow = 1;
+      heading.textContent = batchLabels[groupIndex] + (group.length ? '' : ' · 該当なし');
+      cards.append(heading);
+    }
+    for (const [row, id] of group.entries()) {
+      const cardIndex = cards.children.length;
+      const card = document.createElement('button');
+      card.className = 'card' + (picks.includes(id) ? ' selected' : '');
+      if (batch) {
+        card.style.gridColumn = groupIndex + 1;
+        card.style.gridRow = row + 2;
+      }
+      if (inLive && !fastBattle) {
+        card.dataset.liveCard = id;
+        card.classList.add('draggable-unit');
+      }
+      const rating = batch && groupIndex === 1 ? ' · DPS ' + compactDps(draftDps(id)) : '';
+      card.innerHTML = cardView(units[id]) + '<small>育成Lv.' + (growth[id] + 1) + rating + '</small>';
+      card.setAttribute('aria-pressed', picks.includes(id));
+      card.addEventListener('click', () => {
+        if (picks.includes(id)) picks = picks.filter(pick => pick !== id);
+        else {
+          if (picks.length === picksNeeded) picks.shift();
+          picks.push(id);
+        }
+        if (inLive) pending = picks.slice();
+        selected = null;
+        render();
+        cards.children[cardIndex]?.focus();
+      });
+      cards.append(card);
+    }
+  }
+  const details = byId('details');
+  const tower = slots[selected]?.unit;
+  details.hidden = !tower || !canSelectUnit();
+  const move = byId('move');
+  move.hidden = !editing || pending.length > 0;
+  move.textContent = moving ? '移動先を選択中' : '移動 / 交換';
+  move.setAttribute('aria-pressed', String(moving));
+  const replace = byId('replace-unit');
+  replace.hidden = details.hidden || !placing;
+  if (!replace.hidden) replace.textContent = '売却して入れ替え · ＋' + salePrice(tower) + 'コイン';
+  if (!details.hidden) {
+    byId('upgrade-summary').textContent = [
+      units[tower.id].name, 'Lv.' + tower.level, buffText(slots[selected]),
+      pending.length ? 'もう一度タップで売却・入れ替え（＋' + salePrice(tower) + 'コイン）' : ''
+    ].filter(Boolean).join(' · ');
+    updateUpgradeButton();
+  }
+}
+
+function renderDeploymentTray(placing) {
+  const tray = byId('deployment-tray');
+  tray.hidden = !placing;
+  tray.replaceChildren();
+  if (!placing) return;
+  for (const id of pending) {
+    const button = document.createElement('button');
+    button.className = 'draggable-unit';
+    button.dataset.pendingUnit = id;
+    button.innerHTML = unitIcon(units[id]) + '<span>' + units[id].name + '</span>';
+    button.setAttribute('aria-label', units[id].name + 'を配置');
+    button.addEventListener('click', () => {
+      prioritizePending(id);
+      render();
+    });
+    tray.append(button);
+  }
+}
+
+function prioritizePending(id) {
+  const index = pending.indexOf(id);
+  if (index < 0) return false;
+  pending.unshift(pending.splice(index, 1)[0]);
+  return true;
+}
+
+function placeDraggedUnit(source, id, index) {
+  if (!canSelectUnit()) return;
+  if (source === 'slot') {
+    if (!canMove() || pending.length || !slots[id].unit || id === index) return;
+    selected = id;
+    moving = true;
+    selectSlot(index);
+    return;
+  }
+  if (source === 'card') {
+    if (!isLive() || livePhase !== 'choose' || !offer.includes(id)) return;
+    pending = [id, ...picks.filter(pick => pick !== id)].slice(0, maxPicks(true));
+    picks = pending.slice();
+    livePhase = 'place';
+  } else if (!prioritizePending(id)) {
+    return;
+  }
+  selected = null;
+  selectSlot(index);
+}
+
+const game = byId('game');
+const dragGhost = byId('drag-ghost');
+const waveJump = byId('wave-jump');
+let titleTaps = 0;
+let lastTitleTap = 0;
+
+game.addEventListener('click', event => {
+  if (event.target !== waveJump) titleTaps = 0;
+}, true);
+
+waveJump.addEventListener('click', event => {
+  const now = event.timeStamp;
+  titleTaps = now - lastTitleTap > 650 ? 1 : titleTaps + 1;
+  lastTitleTap = now;
+  if (titleTaps !== 5) return;
+  titleTaps = 0;
+  jumpWaves();
+});
+let drag = null;
+
+function updateDragTarget() {
+  if (!drag?.active) return;
+  const index = slots.findIndex(slot => {
+    const rect = slot.button.getBoundingClientRect();
+    return drag.x >= rect.left && drag.x <= rect.right && drag.y >= rect.top && drag.y <= rect.bottom;
+  });
+  if (index === drag.index) return;
+  slots[drag.index]?.button.classList.remove('drop-target');
+  drag.index = index;
+  slots[index]?.button.classList.add('drop-target');
+}
+
+game.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || !canSelectUnit()) return;
+  const button = event.target.closest('.draggable-unit');
+  if (!button) return;
+  const { pendingUnit, liveCard, slot } = button.dataset;
+  const source = pendingUnit !== undefined ? 'pending' : liveCard !== undefined ? 'card' : 'slot';
+  const id = Number(pendingUnit ?? liveCard ?? slot);
+  const unit = units[source === 'slot' ? slots[id].unit?.id : id];
+  if (!unit) return;
+  drag = { pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
+    x: event.clientX, y: event.clientY, source, id, unit, index: -1, active: false };
+});
+
+game.addEventListener('pointermove', event => {
+  if (!drag || event.pointerId !== drag.pointer) return;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  if (!drag.active) {
+    if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 8) return;
+    drag.active = true;
+    game.setPointerCapture(event.pointerId);
+    dragGhost.innerHTML = unitIcon(drag.unit);
+    dragGhost.hidden = false;
+  }
+  dragGhost.style.left = drag.x + 'px';
+  dragGhost.style.top = drag.y + 'px';
+  updateDragTarget();
+});
+
+function endDrag(event) {
+  if (!drag || event.pointerId !== drag.pointer) return;
+  if (drag.active && event.type === 'pointerup') {
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    updateDragTarget();
+  }
+  const { active, source, id, index } = drag;
+  slots[index]?.button.classList.remove('drop-target');
+  drag = null;
+  dragGhost.hidden = true;
+  if (active && index >= 0 && event.type === 'pointerup') placeDraggedUnit(source, id, index);
+}
+
+game.addEventListener('pointerup', endDrag);
+game.addEventListener('pointercancel', endDrag);
+game.addEventListener('lostpointercapture', event => {
+  if (event.target === game) endDrag(event);
+});
+
+byId('move').addEventListener('click', () => {
+  if (!canMove() || selected === null || pending.length) return;
+  moving = !moving;
+  render();
+});
+byId('upgrade').addEventListener('click', upgrade);
+byId('replace-unit').addEventListener('click', () => {
+  if (selected !== null && slots[selected].unit && pending.length) selectSlot(selected);
+});
+function nextLiveWave() {
+  wave++;
+  buildPool();
+  startBattle();
+}
+
+byId('live-roll').addEventListener('click', () => {
+  if (!isLive() || livePhase !== 'idle' || fastBattle || !tickets) return;
+  buildPool();
+  livePhase = 'draw';
+  render();
+  byId('action').focus({preventScroll: true});
+});
+byId('close-gacha').addEventListener('click', () => {
+  if (!isLive() || livePhase !== 'draw') return;
+  livePhase = 'idle';
+  render();
+  byId('live-roll').focus({preventScroll: true});
+});
+byId('use-all-tickets').addEventListener('click', () => {
+  if (!autoLeft && tickets >= 2 && (isLive() ? livePhase === 'draw' : phase === 'draw')) drawOffer(tickets);
+});
+byId('action').addEventListener('click', () => {
+  if (autoLeft) return;
+  const inLive = isLive();
+  const view = inLive && livePhase !== 'idle' ? livePhase : phase;
+  if (view === 'draw') drawOffer();
+  else if (view === 'reveal') {
+    setGachaPhase('choose');
+    render();
+    const firstCard = Array.from(byId('cards').children).find(child => child.className.startsWith('card'));
+    firstCard?.focus({preventScroll: true});
+  } else if (view === 'choose' && hasValidPicks(inLive)) {
+    pending = picks.slice();
+    selected = null;
+    moving = false;
+    setGachaPhase('place');
+    render();
+    const destination = slots.find(slot => !slot.unit) ?? slots[0];
+    destination.button.focus();
+  } else if (view === 'place' && !pending.length) {
+    continuous = true;
+    offer = [];
+    batch = null;
+    startBattle();
+  } else if (view === 'clear') {
+    continuous = true;
+    nextLiveWave();
+  } else if (view === 'won' || view === 'lost') reset();
+});
+byId('skip').addEventListener('click', () => {
+  const inLive = isLive();
+  if ((inLive ? livePhase : phase) !== 'choose' || !slots.every(slot => slot.unit)) return;
+  if (inLive) finishLiveOffer();
+  else phase = 'place';
+  render();
+});
+byId('toggle-book').addEventListener('click', () => {
+  const book = byId('book');
+  book.hidden = !book.hidden;
+  byId('toggle-book').setAttribute('aria-expanded', String(!book.hidden));
+  if (!book.hidden) render();
+});
+byId('open-shop').addEventListener('click', () => {
+  byId('shop-result').textContent = '';
+  renderShop();
+  byId('shop').showModal();
+});
+byId('close-shop').addEventListener('click', () => byId('shop').close());
+byId('open-reset').addEventListener('click', () => {
+  const dialog = byId('reset-dialog');
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
+});
+byId('reset-dialog').addEventListener('close', event => {
+  if (event.currentTarget.returnValue === 'reset') resetAllData();
+});
+byId('castle-upgrade').addEventListener('click', upgradeCastle);
+byId('bulk-upgrade').addEventListener('click', bulkUpgrade);
+byId('shop-items').addEventListener('click', event => {
+  const button = event.target.closest('[data-unlock]');
+  if (button) purchaseUnlock(Number(button.dataset.unlock));
+});
+byId('auto-10').addEventListener('click', () => beginAuto(10));
+byId('auto-20').addEventListener('click', () => beginAuto(20));
+byId('auto-stop').addEventListener('click', () => {
+  if (phase === 'fight') autoLeft = 1;
+  else autoLeft = 0;
+  render();
+});
+byId('skip-battle').addEventListener('click', () => {
+  if (!premiumBattleControlsEnabled || phase !== 'fight') return;
+  fastBattle = true;
+  effects = [];
+  render();
+});
+byId('speed').addEventListener('click', () => {
+  speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+  byId('speed').textContent = '速度 ×' + speed;
+});
+
+function paint() {
+  ctx.drawImage(ground, 0, 0);
+  for (const enemy of enemies) {
+    const size = enemy.bossName ? 26 : enemy.boss ? 17 : enemy.heavy ? 12 : 7;
+    const x = enemy.x + Math.sin(elapsed * 10 + enemy.stride) * 2;
+    ctx.fillStyle = '#252d2388';
+    ctx.fillRect(x - size, enemy.y + 4, size * 2, size);
+    ctx.fillStyle = enemy.slow > 0 ? '#a8d4e1' : enemy.bossName ? '#d982d8' : enemy.boss ? '#df9e55' : enemy.heavy ? '#bf899b' : '#cf8065';
+    ctx.beginPath();
+    ctx.arc(x, enemy.y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#482d34';
+    ctx.fillRect(x - size * .68, enemy.y - size * .36, size * 1.36, size * .52);
+    ctx.fillStyle = '#fff0a6';
+    ctx.fillRect(x - size * .51, enemy.y - size * .16, 3, 2);
+    ctx.fillRect(x + size * .15, enemy.y - size * .16, 3, 2);
+    if (enemy.bossName) {
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff0c7';
+      ctx.fillText(enemy.bossName, x, enemy.y + size + 18);
+    }
+    if (enemy.hp < enemy.max || enemy.boss) {
+      ctx.fillStyle = '#291f22';
+      ctx.fillRect(x - size, enemy.y - size - 5, size * 2, 3);
+      ctx.fillStyle = '#f6af68';
+      ctx.fillRect(x - size, enemy.y - size - 5, size * 2 * enemy.hp / enemy.max, 3);
+    }
+  }
+  for (const effect of effects) {
+    ctx.globalAlpha = Math.min(1, effect.t * 5);
+    if (effect.coin) {
+      ctx.fillStyle = '#ffd66f';
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y - (1 - effect.t) * 48, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = effect.accented ? '#eaca88' : effect.slow ? '#a9e4f2' : '#ffcb74';
+      ctx.lineWidth = effect.accented ? 4 : 2;
+      ctx.beginPath();
+      ctx.moveTo(effect.fromX, effect.fromY);
+      ctx.lineTo(effect.x, effect.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y, Math.max(2, effect.radius * (1 - effect.t * 3)), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+let previous = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - previous) / 1000);
+  previous = now;
+  if (drag?.active) {
+    if (drag.y < 64) window.scrollBy(0, -12);
+    else if (drag.y > window.innerHeight - 64) window.scrollBy(0, 12);
+    updateDragTarget();
+  }
+  const paused = byId('reset-dialog').open || (byId('shop').open && !isLive());
+  if (!paused && isLive() && phase === 'clear') {
+    nextWaveDelay -= dt;
+    if (nextWaveDelay <= 0) nextLiveWave();
+    updateStats();
+  }
+  if (!paused && phase === 'clear' && autoLeft) {
+    prepareNextAuto();
+    autoPrepareWave();
+  }
+  if (!paused && phase === 'fight') {
+    if (fastBattle) {
+      for (let step = 0; step < 240 && phase === 'fight'; step++) battle(tick);
+    } else {
+      battleClock += dt * speed;
+      while (battleClock >= tick && phase === 'fight') {
+        battleClock -= tick;
+        battle(tick);
+      }
+    }
+    updateStats();
+  }
+  for (const effect of effects) effect.t -= dt * speed;
+  effects = effects.filter(effect => effect.t > 0);
+  paint();
+  requestAnimationFrame(frame);
+}
+if (!restore()) reset();
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
