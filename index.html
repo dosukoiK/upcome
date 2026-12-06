@@ -249,6 +249,10 @@ footer button{font-size:12px;color:var(--muted)}
   <p>解禁済みのURから抽選。未入手のURがいれば優先します。</p>
   <div id="exchange-options"></div>
   <p id="exchange-availability" role="status"></p>
+  <div id="exchange-reward-actions" class="actions" hidden>
+    <button id="place-exchange-now" class="primary">今すぐ配置</button>
+    <button id="place-exchange-later">あとで配置</button>
+  </div>
 </dialog>
 <dialog id="shop" aria-labelledby="shop-title">
   <div class="dialog-heading"><h2 id="shop-title">コインショップ</h2><button id="close-shop">閉じる</button></div>
@@ -287,6 +291,7 @@ footer button{font-size:12px;color:var(--muted)}
 <div id="slots"></div>
 </section>
 <p id="placement-hint" role="status" hidden></p>
+<button id="defer-exchange-placement" hidden>あとで配置</button>
 <div id="deployment-tray" aria-label="配置待ちのキャラ" hidden></div>
 <div id="details" hidden><span id="upgrade-summary"></span><button id="upgrade">強化</button><button id="move" hidden>移動 / 交換</button><button id="replace-unit" hidden>売却して入れ替え</button></div>
 <section class="command">
@@ -564,6 +569,8 @@ function purchaseUnlock(id) {
   if (!canPurchaseUnlock() || !unit || !isShopUnit(unit) || isUnlocked(id)) return;
   const cost = unlockCost(unit);
   if (coins < cost) return;
+  const shop = byId('shop');
+  const scrollTop = shop.scrollTop;
   coins -= cost;
   shopUnlocks.add(id);
   saveShopUnlocks();
@@ -574,7 +581,7 @@ function purchaseUnlock(id) {
   } else prepare();
   const result = byId('shop-result');
   result.textContent = unit.name + 'をガチャに追加しました。';
-  if (byId('shop').open) byId('close-shop').focus();
+  if (shop.open) shop.scrollTop = scrollTop;
 }
 
 const canvas = byId('map');
@@ -757,7 +764,6 @@ function restore() {
     picks = [];
     buildPool();
     startBattle();
-    if (resumeExchangePlacement()) render();
   } else {
     prepare(saved.offer, true, saved.batch);
   }
@@ -807,10 +813,7 @@ function prepare(savedOffer = [], refresh = true, savedBatch = null) {
   selected = null;
   moving = false;
   saveRun();
-  if (refresh) {
-    resumeExchangePlacement();
-    render();
-  }
+  if (refresh) render();
 }
 
 const batchLabels = ['高レア', '高DPS', '強バフ'];
@@ -902,10 +905,8 @@ function exchangeRarity(tier) {
   registerUnit(exchangeReward);
   saveCollection();
   buildPool();
-  resumeExchangePlacement();
-  if (byId('exchange').open) byId('exchange').close();
   render();
-  byId('deployment-tray').firstElementChild?.focus();
+  byId('place-exchange-now').focus({ preventScroll: true });
 }
 
 function finishExchangePlacement() {
@@ -917,10 +918,26 @@ function finishExchangePlacement() {
   saveExchangeStock();
 }
 
+function deferExchangePlacement() {
+  if (!exchangeReturn) return;
+  pending = [];
+  selected = null;
+  moving = false;
+  if (exchangeReturn === 'live') livePhase = 'idle';
+  else phase = 'draw';
+  exchangeReturn = null;
+  render();
+}
+
 function renderExchange() {
   const ready = canStartExchangePlacement() && exchangeReward === null;
-  byId('exchange-availability').textContent = exchangeReward !== null ?
-    '交換したURが配置待ちです。' : ready ? '' : '現在のガチャや配置を終えると交換できます。';
+  const hasReward = exchangeReward !== null;
+  byId('exchange-reward-actions').hidden = !hasReward;
+  byId('place-exchange-now').disabled = !canStartExchangePlacement();
+  byId('exchange-availability').textContent = hasReward ?
+    'UR「' + units[exchangeReward].name + '」を受け取りました。' +
+      (canStartExchangePlacement() ? '' : '現在のガチャや配置を終えると配置できます。') :
+    ready ? '' : '現在のガチャや配置を終えると交換できます。';
   byId('exchange-options').innerHTML = rarities.map((rarity, tier) => {
     const cost = exchangeCosts[tier];
     const count = rarityStock[tier];
@@ -1699,6 +1716,7 @@ function render() {
   renderDeploymentTray(placing);
   const placementHint = byId('placement-hint');
   placementHint.hidden = !placing;
+  byId('defer-exchange-placement').hidden = !exchangeReturn || !placing;
   const recruitLabel = exchangeReturn ? '交換報酬 UR · ' : '';
   if (placing) placementHint.textContent = recruitLabel + units[pending[0]].name + 'を配置 · 下のキャラを光っているマスへスライド';
   if (placing && slots.every(slot => slot.unit)) {
@@ -2000,6 +2018,14 @@ byId('open-exchange').addEventListener('click', () => {
   renderExchange();
   byId('exchange').showModal();
 });
+byId('place-exchange-now').addEventListener('click', () => {
+  if (!resumeExchangePlacement()) return;
+  byId('exchange').close();
+  render();
+  byId('deployment-tray').firstElementChild?.focus();
+});
+byId('place-exchange-later').addEventListener('click', () => byId('exchange').close());
+byId('defer-exchange-placement').addEventListener('click', deferExchangePlacement);
 byId('close-exchange').addEventListener('click', () => byId('exchange').close());
 byId('exchange-options').addEventListener('click', event => {
   const button = event.target.closest('[data-exchange]');

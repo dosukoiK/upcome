@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const prefix = 'karakuri-fort:' + scope + ':';
-const cacheName = prefix + 'v42';
+const cacheName = prefix + 'v43';
 const files = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const urls = new Set(files.map(file => new URL(file, scope).href));
 
