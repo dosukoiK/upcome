@@ -166,8 +166,8 @@ footer button{font-size:12px;color:var(--muted)}
 #gps-arrange,#footer-max-upgrade,#footer-bulk-upgrade,.help-items dt{color:var(--gold)}
 #gps-status:empty{display:none}
 #open-help{min-height:32px;padding:0}
-.footer-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
-.footer-actions button{min-height:44px;font-size:clamp(10px,2.9vw,13px);padding:6px 3px;line-height:1.3}
+.footer-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+.footer-actions button{min-width:0;min-height:44px;overflow-wrap:anywhere;font-size:clamp(10px,2.9vw,13px);padding:6px 3px;line-height:1.3}
 #help .play-steps{margin:12px 0;padding-left:22px;font-size:14px;color:var(--text);line-height:1.6}
 .help-items{margin-bottom:0}.help-items dt{margin-top:10px;font-weight:700}.help-items dd{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
 .slot.awakened{border-color:#e6b7ff;box-shadow:0 0 11px #c481fb8f}
@@ -223,7 +223,8 @@ footer button{font-size:12px;color:var(--muted)}
   <p class="ending-you">and YOU</p>
   <section class="ending-reward" aria-labelledby="ending-reward-title">
     <h3 id="ending-reward-title">クリア報酬</h3>
-    <p>「気をつけろ」を5回押すと<br>20ウェーブスキップできるぞ！</p>
+    <p>「気をつけろ」を5回押すと<br>最大20ウェーブスキップできるぞ！</p>
+    <p>100ウェーブごとのボス戦の手前で止まります。</p>
   </section>
   <form method="dialog"><button class="primary" autofocus>閉じる</button></form>
 </dialog>
@@ -282,7 +283,7 @@ footer button{font-size:12px;color:var(--muted)}
 <section id="book" hidden aria-label="ユニット図鑑"></section>
 <div class="stats"><div>ウェーブ <strong id="wave"></strong></div><div>城の耐久 <strong id="hp"></strong></div><div>コイン <strong id="coins"></strong></div><div>最高到達 <strong id="best"></strong></div></div>
 <section class="field" aria-label="戦場">
-<canvas id="map" width="960" height="520" aria-hidden="true"></canvas>
+<canvas id="map" width="960" height="616" aria-hidden="true"></canvas>
 <div id="slots"></div>
 </section>
 <p id="placement-hint" role="status" hidden></p>
@@ -312,13 +313,14 @@ footer button{font-size:12px;color:var(--muted)}
 <p id="jump-status" role="status"></p>
 <footer>
   <div class="footer-actions">
-    <button id="footer-max-upgrade" disabled>一体MAX強化</button>
-    <button id="footer-bulk-upgrade" disabled>お任せ強化</button>
-    <button id="gps-arrange" title="ウェーブ300クリアで解禁" disabled>GPSで適正配置</button>
-    <button id="open-reset">データリセット</button>
+    <button id="footer-max-upgrade" disabled>一体MAX<wbr>強化</button>
+    <button id="footer-bulk-upgrade" disabled>お任せ<wbr>強化</button>
+    <button id="gps-arrange" title="ウェーブ300クリアで解禁" disabled>GPSで<wbr>適正配置</button>
+    <button id="open-reset">データ<wbr>リセット</button>
+    <button id="return-title">タイトルへ</button>
   </div>
   <p id="gps-status" role="status"></p>
-  <button id="return-title">タイトルへ</button><p>図鑑・最高記録・ウェーブ開始時の編成はこのブラウザに保存されます。</p>
+  <p>図鑑・最高記録・ウェーブ開始時の編成はこのブラウザに保存されます。</p>
 </footer>
 <div id="drag-ghost" aria-hidden="true" hidden></div>
 </main>
@@ -427,6 +429,8 @@ waves.forEach((plan, index) => {
   plan.speed += Math.floor(Math.max(0, index - 299) / 70);
 });
 const roadX = [345, 615];
+const approachExtension = 96;
+const castleContactY = 448 + approachExtension;
 const castleBaseHp = 36;
 const castleHpPerLevel = 4;
 const maxLevel = 99;
@@ -462,7 +466,7 @@ const offerCount = 5;
 const slots = Array.from({length: 12}, (_, index) => {
   const lane = Math.floor(index / 6);
   return { lane, x: [157, 263, 697, 803][Math.floor(index / 3)],
-    y: 116 + index % 3 * 105, unit: null, bonus: null };
+    y: 116 + approachExtension + index % 3 * 105, unit: null, bonus: null };
 });
 const key = 'karakuri-fort-collection-v1';
 const bestKey = 'karakuri-fort-best-v1';
@@ -581,26 +585,26 @@ ground.height = canvas.height;
 const art = ground.getContext('2d');
 
 function drawMap() {
-  const terrain = art.createLinearGradient(0, 0, 0, 520);
+  const terrain = art.createLinearGradient(0, 0, 0, canvas.height);
   terrain.addColorStop(0, '#1b3c35');
   terrain.addColorStop(.58, '#516a49');
   terrain.addColorStop(1, '#283f34');
   art.fillStyle = terrain;
-  art.fillRect(0, 0, 960, 520);
+  art.fillRect(0, 0, canvas.width, canvas.height);
   let seed = 374;
   const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  for (let i = 0; i < 3600; i++) {
+  for (let i = 0; i < 4200; i++) {
     art.fillStyle = i % 2 ? '#b6c78114' : '#122b261c';
-    art.fillRect(random() * 960, random() * 520, 1 + random() * 8, 1 + random() * 4);
+    art.fillRect(random() * canvas.width, random() * canvas.height, 1 + random() * 8, 1 + random() * 4);
   }
   for (const x of roadX) {
     art.fillStyle = '#25382c';
-    art.fillRect(x - 47, 0, 94, 431);
+    art.fillRect(x - 47, 0, 94, 431 + approachExtension);
     art.fillStyle = '#8e795c';
-    art.fillRect(x - 39, 0, 78, 431);
-    for (let i = 0; i < 210; i++) {
+    art.fillRect(x - 39, 0, 78, 431 + approachExtension);
+    for (let i = 0; i < 255; i++) {
       art.fillStyle = i % 2 ? '#b5a27a77' : '#4e513a66';
-      art.fillRect(x - 35 + random() * 66, random() * 424, 3 + random() * 8, 2 + random() * 4);
+      art.fillRect(x - 35 + random() * 66, random() * (424 + approachExtension), 3 + random() * 8, 2 + random() * 4);
     }
     art.fillStyle = '#f0dda8';
     art.font = 'bold 22px sans-serif';
@@ -609,7 +613,7 @@ function drawMap() {
     art.fillText('↓', x, 76);
   }
   for (const x of [32, 82, 138, 475, 491, 819, 880, 931]) {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const y = 26 + i * 91 + random() * 34;
       art.fillStyle = '#172f2c88';
       art.beginPath();
@@ -625,6 +629,8 @@ function drawMap() {
       }
     }
   }
+  art.save();
+  art.translate(0, approachExtension);
   art.fillStyle = '#263633';
   art.fillRect(143, 442, 674, 65);
   art.fillStyle = '#768277';
@@ -654,6 +660,7 @@ function drawMap() {
   art.fillStyle = '#ffdf95';
   art.font = 'bold 38px serif';
   art.fillText('♜', 480, 465);
+  art.restore();
 }
 drawMap();
 
@@ -661,8 +668,8 @@ for (const [index, slot] of slots.entries()) {
   const button = document.createElement('button');
   button.className = 'slot';
   button.dataset.slot = index;
-  button.style.left = slot.x / 9.6 + '%';
-  button.style.top = slot.y / 5.2 + '%';
+  button.style.left = slot.x / canvas.width * 100 + '%';
+  button.style.top = slot.y / canvas.height * 100 + '%';
   button.addEventListener('click', () => selectSlot(index));
   byId('slots').append(button);
   slot.button = button;
@@ -1128,9 +1135,9 @@ function formationScore(plan) {
     if (!unit?.rate) continue;
     const bonus = buffsFor(slot);
     const range = unit.range * (1 + bonus.reach);
-    const coverage = Math.min(448, slot.y + range) - Math.max(0, slot.y - range);
+    const coverage = Math.min(castleContactY, slot.y + range) - Math.max(0, slot.y - range);
     const bossBonus = plan.boss === slot.lane ? 1 + bonus.bossPower * .65 : 1;
-    lanes[slot.lane] += estimatedDps(slot, unit, bonus) * coverage / 448 *
+    lanes[slot.lane] += estimatedDps(slot, unit, bonus) * coverage / castleContactY *
       (1 + (unit.splash ?? 0) / 180) * (unit.slow ? 1.2 : 1) * bossBonus;
   }
   const threat = [plan.left, plan.right].map((count, lane) =>
@@ -1389,7 +1396,7 @@ function battle(dt) {
   for (const enemy of enemies) {
     enemy.y += plan.speed * dt * (enemy.boss ? .65 : enemy.heavy ? .78 : 1) * (enemy.slow > 0 ? .47 : 1);
     enemy.slow -= dt;
-    if (enemy.y >= 448) {
+    if (enemy.y >= castleContactY) {
       const pressure = Math.floor((wave + 1) / 200);
       const damage = enemy.bossName ? 26 + pressure * 7 + (enemy.upgradedBoss ? 8 : 0) :
         enemy.boss ? 12 + pressure * 3 : enemy.heavy ? 2 + pressure * 2 : 1 + pressure;
@@ -1494,9 +1501,13 @@ function waveCoinReward(waveNumber = wave + 1) {
 function jumpWaves() {
   if (autoLeft || phase === 'won' || phase === 'lost') return;
   const start = wave + (phase === 'clear' ? 1 : 0);
-  const destination = Math.min(start + 20, waves.length - 1);
+  const nextMilestone = Math.ceil((start + 1) / 100) * 100 - 1;
+  const destination = Math.min(start + 20, nextMilestone, waves.length - 1);
   const skipped = destination - start;
-  if (skipped <= 0) return;
+  if (skipped <= 0) {
+    byId('jump-status').textContent = 'ウェーブ' + (start + 1) + 'はスキップできません。ボスを倒して先へ進もう！';
+    return;
+  }
   let reward = phase === 'fight' ? -waveDropCoins : 0;
   for (let index = start; index < destination; index++) {
     reward += waveCoinReward(index + 1);
