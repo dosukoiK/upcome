@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#152720">
+<meta name="apple-mobile-web-app-title" content="上から来るぞ！">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>上から来るぞ！気をつけろ！</title>
 <style>
 :root{color-scheme:dark;--text:#f6e9ca;--muted:#bcbba4;--gold:#f0c77a;--edge:#43574c;--panel:#1c302b}
@@ -169,6 +173,11 @@ footer button{font-size:12px;color:var(--muted)}
 .help-items{margin-bottom:0}.help-items dt{margin-top:10px;font-weight:700}.help-items dd{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
 .slot.awakened{border-color:#e6b7ff;box-shadow:0 0 11px #c481fb8f}
 .slot.awakened small:first-of-type,.card .awakening-note{color:#e6b7ff}
+#title-screen{max-width:410px;padding:28px 20px;text-align:center;background:radial-gradient(ellipse at top,#3c5040,#172823 72%)}
+.title-icon{display:block;margin:0 auto 16px;border-radius:22px;box-shadow:0 10px 22px #0007}
+#title-name{font-size:clamp(25px,7vw,39px);line-height:1.25;letter-spacing:.04em;color:var(--gold)}
+#title-progress{min-height:20px;margin:9px 0;color:var(--muted)}
+.title-actions{display:grid;gap:8px;max-width:220px;margin:10px auto 0}
 
 </style>
 
@@ -182,6 +191,15 @@ footer button{font-size:12px;color:var(--muted)}
     <button id="open-shop" aria-label="コインショップ" title="コインショップ"><span aria-hidden="true">🪙</span></button>
   </div>
 </header>
+<dialog id="title-screen" aria-labelledby="title-name">
+  <img class="title-icon" src="icon-192.png" width="96" height="96" alt="">
+  <h2 id="title-name">上から来るぞ！<br>気をつけろ！</h2>
+  <p id="title-progress"></p>
+  <div class="title-actions">
+    <button id="title-play" class="primary" autofocus>はじめる</button>
+    <button id="title-help">遊び方</button>
+  </div>
+</dialog>
 <dialog id="help" aria-labelledby="help-title">
   <div class="dialog-heading"><h2 id="help-title">遊び方</h2><button id="close-help">閉じる</button></div>
   <ol class="play-steps">
@@ -267,7 +285,7 @@ footer button{font-size:12px;color:var(--muted)}
     <button id="open-reset">データリセット</button>
   </div>
   <p id="gps-status" role="status"></p>
-  <p>図鑑・最高記録・ウェーブ開始時の編成はこのブラウザに保存されます。</p>
+  <button id="return-title">タイトルへ</button><p>図鑑・最高記録・ウェーブ開始時の編成はこのブラウザに保存されます。</p>
 </footer>
 <div id="drag-ghost" aria-hidden="true" hidden></div>
 </main>
@@ -1912,6 +1930,19 @@ byId('reset-dialog').addEventListener('close', event => {
   if (event.currentTarget.returnValue === 'reset') resetAllData();
 });
 byId('castle-upgrade').addEventListener('click', upgradeCastle);
+function showTitle() {
+  const savedProgress = wave > 0 || slots.some(slot => slot.unit) || offer.length > 0;
+  byId('title-play').textContent = savedProgress ? 'つづきから' : 'はじめる';
+  byId('title-progress').textContent = savedProgress ? 'ウェーブ ' + (wave + 1) + ' / ' + finalWave : '';
+  byId('title-screen').showModal();
+}
+
+byId('return-title').addEventListener('click', showTitle);
+byId('title-play').addEventListener('click', () => {
+  byId('title-screen').close();
+  window.scrollTo(0, 0);
+});
+byId('title-help').addEventListener('click', () => byId('help').showModal());
 byId('open-help').addEventListener('click', () => byId('help').showModal());
 byId('close-help').addEventListener('click', () => byId('help').close());
 byId('bulk-upgrade').addEventListener('click', () => bulkUpgrade('shop-result'));
@@ -1998,7 +2029,7 @@ function frame(now) {
     else if (drag.y > window.innerHeight - 64) window.scrollBy(0, 12);
     updateDragTarget();
   }
-  const paused = byId('reset-dialog').open || ((byId('shop').open || byId('exchange').open) && !isLive());
+  const paused = byId('title-screen').open || byId('reset-dialog').open || ((byId('shop').open || byId('exchange').open) && !isLive());
   if (!paused && isLive() && phase === 'clear') {
     nextWaveDelay -= dt;
     if (nextWaveDelay <= 0) nextLiveWave();
@@ -2026,7 +2057,14 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 if (!restore()) reset();
+showTitle();
 requestAnimationFrame(frame);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Offline setup unavailable:', error.message);
+  });
+}
 
 </script>
 </body>
